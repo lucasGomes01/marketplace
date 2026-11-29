@@ -2,6 +2,13 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030a `seed-demo` de ponta a ponta (bala traçadora)
+- `demo/seed-demo.sh [--reset]`: o reset para os apps e o gateway, derruba os 4 bancos e sobe de novo; a semente
+  (`seed.mjs`, Node sem dependências) cria pela API 2 Lojas e 6 produtos de `demo/catalogo.json` (formato C/D), idempotente.
+- Testes: 11 unitários (carregador + integridade do arquivo) e 4 de integração contra o compose (`npm run test:integration`
+  em `demo/`, **apaga os bancos**); o E2E de checkout passa depois do seed.
+- Próximas: T-030b (compradores/pedidos: `buyers[]`/`orders[]` já existem no formato, vazios) e T-030c (catálogo completo).
+
 ## 2026-10-20 — T-028 Vitrine profissional
 - Catalog: produto ganha categoria, marca, SKU, condição, fotos (URL), preço "de", peso/dimensões, garantia, frete grátis e ficha técnica (migration `ProductListingDetails`). `GET /products` com busca, filtros e ordenação.
 - Web: cabeçalho com busca + barra de categorias + rodapé; vitrine com banner, categorias, filtros e ordenação; página do produto com galeria, ficha técnica e relacionados; anúncio em 5 seções com pré-visualização.

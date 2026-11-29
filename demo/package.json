@@ -1,0 +1,12 @@
+{
+  "name": "marketplace-demo",
+  "private": true,
+  "type": "module",
+  "description": "Dados de demonstração: semeia a vitrine pela API do gateway (ver README.md).",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "seed": "node seed.mjs",
+    "test": "node --test \"test/unit/*.test.mjs\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.mjs\""
+  }
+}
