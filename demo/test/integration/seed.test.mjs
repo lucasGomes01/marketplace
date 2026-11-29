@@ -9,6 +9,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const gateway = process.env.GATEWAY_URL ?? 'http://localhost:5000'
+/** O web que serve as fotos da pasta pública (`vite dev` ou `vite preview`). */
+const web = process.env.WEB_URL ?? 'http://localhost:5173'
 const demoDir = fileURLToPath(new URL('../../', import.meta.url))
 const catalog = JSON.parse(await readFile(join(demoDir, 'catalogo.json'), 'utf8'))
 const minutes = 60_000
@@ -155,6 +157,28 @@ describe('seed-demo', () => {
       }
       const notebook = products.find((p) => p.sku === 'BAB-NB-IDEAPAD3')
       assert.ok(notebook.attributes.some((a) => a.name === 'Memória RAM' && a.value === '8 GB'))
+    })
+
+    test('toda foto dos produtos abre pelo web: 200 com image/webp', async () => {
+      const products = await allProducts(token)
+      const bySku = new Map(catalog.products.map((p) => [p.sku, p]))
+      let checked = 0
+      for (const product of products) {
+        assert.equal(product.imageUrls.length, bySku.get(product.sku).photos.length, `${product.sku}: fotos no Catalog`)
+        for (const url of product.imageUrls) {
+          let response
+          try {
+            response = await fetch(new URL(url, web))
+          } catch (error) {
+            assert.fail(`web fora do ar em ${web} (${error.cause?.code}): suba com "cd src/web && npm run dev" ou aponte WEB_URL`)
+          }
+          assert.equal(response.status, 200, url)
+          assert.equal(response.headers.get('content-type'), 'image/webp', url)
+          await response.arrayBuffer()
+          checked++
+        }
+      }
+      assert.ok(checked >= catalog.products.length, `só ${checked} fotos`)
     })
 
     test('a vitrine tem cara de loja: 5–6 Lojas, ~80 produtos em 8–10 Departamentos e os selos aparecendo', async () => {

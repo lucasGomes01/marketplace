@@ -2,6 +2,14 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030d Fotos licenciadas e créditos (doing: falta foto de 4 produtos)
+- 108 das 113 fotos aprovadas (Unsplash) em `src/web/public/demo/fotos/`: WebP ≤1200 px pelo imgproxy local (q:92),
+  11,9 MB; `demo/creditos.json` (autor, fonte, link, licença) e `photos[]` no `catalogo.json`.
+- Os 5 links do Pexels aprovados deram 404: 4 produtos da Casa Bela sem foto (lista `AWAITING_PHOTO` no teste); pedir
+  ao dono outro link/foto. Catalog passa a aceitar caminho do próprio site em `imageUrls` (`/demo/fotos/...`).
+- Testes: 30 unitários do demo (4 de integridade das fotos) e 8 de integração (toda foto abre pelo web com
+  `image/webp`; precisa do `npm run dev` no ar); Catalog unit 99 e integração 24 verdes.
+
 ## 2026-11-29 — T-030c Catálogo completo de demo
 - `demo/catalogo.json`: 6 Lojas, 79 produtos reais em 9 Departamentos (todo atalho do menu com produtos), 2 esgotados (3 depois dos pedidos),
   frete grátis e preço "de" em ~metade. Árvore Departamento › Categoria (15) com Atributos tipados, opções e

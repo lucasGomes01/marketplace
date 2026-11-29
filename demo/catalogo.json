@@ -303,7 +303,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.2", "USB-C", "HDMI"]
       },
       "otherSpecs": [{ "name": "Conteúdo da embalagem", "value": "Notebook, carregador e manual" }],
-      "photos": []
+      "photos": ["bab-nb-ideapad3-1.webp", "bab-nb-ideapad3-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -327,7 +327,7 @@
         "conectividade": ["Bluetooth", "Receptor USB Logi Bolt"],
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["bab-ms-mxmaster3s-1.webp", "bab-ms-mxmaster3s-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -351,7 +351,7 @@
         "cor": "Preto"
       },
       "otherSpecs": [{ "name": "Recondicionado", "value": "Testado e higienizado, com marcas leves de uso" }],
-      "photos": []
+      "photos": ["bab-tc-k552-1.webp", "bab-tc-k552-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -400,7 +400,7 @@
         "cor": "Vermelho"
       },
       "otherSpecs": [{ "name": "Fogão de indução", "value": "Não compatível" }],
-      "photos": []
+      "photos": ["cbu-pn-paris5-1.webp", "cbu-pn-paris5-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -425,7 +425,7 @@
         "cor": "Preto"
       },
       "otherSpecs": [{ "name": "Estado", "value": "Usado por 6 meses, funcionando perfeitamente" }],
-      "photos": []
+      "photos": ["cbu-lq-walita5000-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -451,7 +451,7 @@
         "voltagem": "127V",
         "cor": "Prata"
       },
-      "photos": []
+      "photos": ["cbu-cf-primalatte-1.webp", "cbu-cf-primalatte-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -479,7 +479,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.2", "USB-C", "HDMI"],
         "cor": "Prata"
       },
-      "photos": []
+      "photos": ["bab-nb-inspiron3520-1.webp", "bab-nb-inspiron3520-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -506,7 +506,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.2", "USB-C", "HDMI"],
         "cor": "Cinza"
       },
-      "photos": []
+      "photos": ["bab-nb-aspire5-1.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -534,7 +534,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.3", "USB-C"],
         "cor": "Meia-noite"
       },
-      "photos": []
+      "photos": ["bab-nb-mbairm2-1.webp", "bab-nb-mbairm2-2.webp", "bab-nb-mbairm2-3.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -561,7 +561,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.1", "USB-C", "HDMI"],
         "cor": "Cinza"
       },
-      "photos": []
+      "photos": ["bab-nb-galaxybook4-1.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -586,7 +586,7 @@
         "conectividade": ["USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["bab-ms-g203-1.webp", "bab-ms-g203-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -610,7 +610,7 @@
         "conectividade": ["Receptor USB"],
         "cor": "Cinza"
       },
-      "photos": []
+      "photos": ["bab-ms-m170-1.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -634,7 +634,7 @@
         "conectividade": ["Bluetooth", "Receptor USB Logi Bolt"],
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["bab-ms-lift-1.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -660,7 +660,7 @@
         "conectividade": ["Bluetooth", "Receptor USB Logi Bolt"],
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["bab-tc-mxkeyss-1.webp", "bab-tc-mxkeyss-2.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -685,7 +685,7 @@
         "conectividade": ["USB-C"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["bab-tc-alloycore-1.webp"]
     },
     {
       "store": "bit-a-bit",
@@ -710,7 +710,7 @@
         "conectividade": ["Receptor USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["bab-tc-mk270-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -761,7 +761,7 @@
         "potencia": 1400,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["cbu-af-electrolux32-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -838,7 +838,7 @@
         "potencia": 1350,
         "cor": "Inox"
       },
-      "photos": []
+      "photos": ["cbu-cf-chefcrema-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -864,7 +864,7 @@
         "potencia": 1500,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["cbu-cf-minime-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -888,7 +888,7 @@
         "potencia": 800,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["cbu-cf-dolcearome-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -913,7 +913,7 @@
         "potencia": 1260,
         "cor": "Branco"
       },
-      "photos": []
+      "photos": ["cbu-cf-essenza-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -938,7 +938,7 @@
         "material": "Aço inox com fundo triplo",
         "cor": "Inox"
       },
-      "photos": []
+      "photos": ["cbu-pn-solar5-1.webp", "cbu-pn-solar5-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -962,7 +962,7 @@
         "material": "Alumínio com revestimento antiaderente",
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["cbu-pn-loreto24-1.webp", "cbu-pn-loreto24-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -987,7 +987,7 @@
         "material": "Alumínio com revestimento cerâmico",
         "cor": "Bege"
       },
-      "photos": []
+      "photos": ["cbu-pn-ceramiclife4-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1013,7 +1013,7 @@
         "conectividade": ["Bluetooth 5.3", "USB-C"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-fn-tune520bt-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1039,7 +1039,7 @@
         "conectividade": ["Bluetooth 5.2", "USB-C", "P2"],
         "cor": "Prata"
       },
-      "photos": []
+      "photos": ["sin-fn-wh1000xm5-1.webp", "sin-fn-wh1000xm5-2.webp", "sin-fn-wh1000xm5-3.webp"]
     },
     {
       "store": "sintonia",
@@ -1064,7 +1064,7 @@
         "conectividade": ["Bluetooth 5.3", "USB-C"],
         "cor": "Branco"
       },
-      "photos": []
+      "photos": ["sin-fn-airpodspro2-1.webp", "sin-fn-airpodspro2-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1090,7 +1090,7 @@
         "conectividade": ["Bluetooth 5.2", "USB-C"],
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["sin-fn-budsfe-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1114,7 +1114,7 @@
         "conectividade": ["P2"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-fn-tune110-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1138,7 +1138,7 @@
         "conectividade": ["P2"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-fn-stinger2-1.webp", "sin-fn-stinger2-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1164,7 +1164,7 @@
         "conectividade": ["Bluetooth 5.2", "USB-C", "P2"],
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["sin-fn-w820nbplus-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1191,7 +1191,7 @@
         "conectividade": ["Wi-Fi 5", "Bluetooth", "HDMI", "USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-tv-cu7700-50-1.webp", "sin-tv-cu7700-50-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1218,7 +1218,7 @@
         "conectividade": ["Wi-Fi 6", "Bluetooth 5.0", "HDMI", "USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-tv-oledc3-55-1.webp", "sin-tv-oledc3-55-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1244,7 +1244,7 @@
         "conectividade": ["Wi-Fi 5", "Bluetooth", "HDMI", "USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-tv-s5400a-43-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1271,7 +1271,7 @@
         "conectividade": ["Wi-Fi 5", "HDMI", "USB"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-tv-roku-32-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1299,7 +1299,7 @@
         "conectividade": ["5G", "Wi-Fi 6", "Bluetooth 5.3", "NFC", "USB-C"],
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["sin-cl-a55-1.webp", "sin-cl-a55-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1327,7 +1327,7 @@
         "conectividade": ["5G", "Wi-Fi 6", "Bluetooth 5.3", "NFC", "USB-C"],
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["sin-cl-iphone15-1.webp", "sin-cl-iphone15-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1355,7 +1355,7 @@
         "conectividade": ["5G", "Wi-Fi 5", "Bluetooth 5.1", "NFC", "USB-C"],
         "cor": "Grafite"
       },
-      "photos": []
+      "photos": ["sin-cl-motog85-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1382,7 +1382,7 @@
         "conectividade": ["4G", "Wi-Fi 5", "Bluetooth 5.3", "NFC", "USB-C"],
         "cor": "Verde"
       },
-      "photos": []
+      "photos": ["sin-cl-redminote13-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1410,7 +1410,7 @@
         "conectividade": ["5G", "Wi-Fi 6", "Bluetooth 5.3", "NFC", "USB-C"],
         "cor": "Cinza"
       },
-      "photos": []
+      "photos": ["sin-cl-s24-1.webp", "sin-cl-s24-2.webp"]
     },
     {
       "store": "sintonia",
@@ -1438,7 +1438,7 @@
         "cor": "Branco"
       },
       "otherSpecs": [{ "name": "Saúde da bateria", "value": "88%" }],
-      "photos": []
+      "photos": ["sin-cl-iphone13-rc-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1465,7 +1465,7 @@
         "conectividade": ["4G", "Wi-Fi 5", "Bluetooth 5.0", "USB-C"],
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["sin-cl-motoe14-1.webp"]
     },
     {
       "store": "sintonia",
@@ -1493,7 +1493,7 @@
         "cor": "Preto"
       },
       "otherSpecs": [{ "name": "Estado", "value": "Pequenos riscos na lateral, tela sem marcas" }],
-      "photos": []
+      "photos": ["sin-cl-a15-usado-1.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1520,7 +1520,7 @@
         "maleta": true,
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["ozf-fu-gsb13re-1.webp", "ozf-fu-gsb13re-2.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1545,7 +1545,7 @@
         "maleta": true,
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["ozf-fu-df333-1.webp", "ozf-fu-df333-2.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1572,7 +1572,7 @@
         "maleta": false,
         "cor": "Laranja"
       },
-      "photos": []
+      "photos": ["ozf-fu-tm500-1.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1597,7 +1597,7 @@
         "maleta": true,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["ozf-fu-bpf12k3-1.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1623,7 +1623,7 @@
         "maleta": false,
         "cor": "Amarelo"
       },
-      "photos": []
+      "photos": ["ozf-fu-dwd502-1.webp", "ozf-fu-dwd502-2.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1648,7 +1648,7 @@
         "maleta": true,
         "cor": "Vermelho"
       },
-      "photos": []
+      "photos": ["ozf-jf-pro110-1.webp", "ozf-jf-pro110-2.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1672,7 +1672,7 @@
         "maleta": false,
         "cor": "Amarelo"
       },
-      "photos": []
+      "photos": ["ozf-jf-stanley6-1.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1697,7 +1697,7 @@
         "maleta": true,
         "cor": "Vermelho"
       },
-      "photos": []
+      "photos": ["ozf-jf-gedore24-1.webp", "ozf-jf-gedore24-2.webp"]
     },
     {
       "store": "oficina-do-ze",
@@ -1721,7 +1721,7 @@
         "maleta": true,
         "cor": "Laranja"
       },
-      "photos": []
+      "photos": ["ozf-jf-vonder129-1.webp", "ozf-jf-vonder129-2.webp"]
     },
     {
       "store": "passo-certo",
@@ -1746,7 +1746,7 @@
         "cor": "Branco",
         "material": "100% algodão"
       },
-      "photos": []
+      "photos": ["pce-cm-hering-br-1.webp", "pce-cm-hering-br-2.webp"]
     },
     {
       "store": "passo-certo",
@@ -1770,7 +1770,7 @@
         "cor": "Preto",
         "material": "100% algodão"
       },
-      "photos": []
+      "photos": ["pce-cm-malwee-v-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1795,7 +1795,7 @@
         "cor": "Azul-marinho",
         "material": "Algodão piquet"
       },
-      "photos": []
+      "photos": ["pce-cm-lacoste-polo-1.webp", "pce-cm-lacoste-polo-2.webp"]
     },
     {
       "store": "passo-certo",
@@ -1819,7 +1819,7 @@
         "cor": "Verde",
         "material": "Algodão orgânico"
       },
-      "photos": []
+      "photos": ["pce-cm-reserva-vd-1.webp", "pce-cm-reserva-vd-2.webp"]
     },
     {
       "store": "passo-certo",
@@ -1844,7 +1844,7 @@
         "cor": "Preto",
         "material": "Poliamida com elastano"
       },
-      "photos": []
+      "photos": ["pce-cm-insider-ov-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1869,7 +1869,7 @@
         "cor": "Branco",
         "material": "100% algodão"
       },
-      "photos": []
+      "photos": ["pce-cm-levis-br-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1893,7 +1893,7 @@
         "cor": "Cinza",
         "material": "Algodão com elastano"
       },
-      "photos": []
+      "photos": ["pce-cm-hering-ml-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1919,7 +1919,7 @@
         "genero": "Masculino",
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["pce-tn-corre3-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1945,7 +1945,7 @@
         "genero": "Feminino",
         "cor": "Rosa"
       },
-      "photos": []
+      "photos": ["pce-tn-revolution7-1.webp", "pce-tn-revolution7-2.webp"]
     },
     {
       "store": "passo-certo",
@@ -1970,7 +1970,7 @@
         "genero": "Masculino",
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["pce-tn-nimbus26-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -1996,7 +1996,7 @@
         "genero": "Unissex",
         "cor": "Branco"
       },
-      "photos": []
+      "photos": ["pce-tn-ultraboost-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -2021,7 +2021,7 @@
         "genero": "Masculino",
         "cor": "Cinza"
       },
-      "photos": []
+      "photos": ["pce-tn-waverider27-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -2047,7 +2047,7 @@
         "genero": "Feminino",
         "cor": "Branco"
       },
-      "photos": []
+      "photos": ["pce-tn-floatelite-1.webp"]
     },
     {
       "store": "passo-certo",
@@ -2072,7 +2072,7 @@
         "genero": "Feminino",
         "cor": "Azul"
       },
-      "photos": []
+      "photos": ["pce-tn-kayano30-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2097,7 +2097,7 @@
         "importado": false,
         "genero": "Masculino"
       },
-      "photos": []
+      "photos": ["bep-pf-essencialm-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2121,7 +2121,7 @@
         "importado": false,
         "genero": "Masculino"
       },
-      "photos": []
+      "photos": ["bep-pf-malbec-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2146,7 +2146,7 @@
         "importado": false,
         "genero": "Feminino"
       },
-      "photos": []
+      "photos": ["bep-pf-kaiakf-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2171,7 +2171,7 @@
         "importado": true,
         "genero": "Feminino"
       },
-      "photos": []
+      "photos": ["bep-pf-goodgirl-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2195,7 +2195,7 @@
         "importado": true,
         "genero": "Masculino"
       },
-      "photos": []
+      "photos": ["bep-pf-1million-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2220,7 +2220,7 @@
         "importado": true,
         "genero": "Feminino"
       },
-      "photos": []
+      "photos": ["bep-pf-laviebelle-1.webp", "bep-pf-laviebelle-2.webp"]
     },
     {
       "store": "bem-estar",
@@ -2244,7 +2244,7 @@
         "importado": true,
         "genero": "Masculino"
       },
-      "photos": []
+      "photos": ["bep-pf-sauvage-1.webp", "bep-pf-sauvage-2.webp"]
     },
     {
       "store": "bem-estar",
@@ -2268,7 +2268,7 @@
         "importado": false,
         "genero": "Feminino"
       },
-      "photos": []
+      "photos": ["bep-pf-florattarose-1.webp"]
     },
     {
       "store": "bem-estar",
@@ -2293,7 +2293,7 @@
         "importado": true,
         "genero": "Unissex"
       },
-      "photos": []
+      "photos": ["bep-pf-ckone200-1.webp"]
     }
   ],
   "orders": [

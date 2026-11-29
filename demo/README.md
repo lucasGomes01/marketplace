@@ -52,12 +52,30 @@ O carregador (`lib/loader.mjs`) converte para o que o `POST /api/products` aceit
 no fim da ficha. Antes disso, recusa o que a T-029 vai recusar: Categoria fora do Departamento, Atributo de fora da
 Categoria, valor do tipo errado, opção que não existe e obrigatório ausente. Quando C/D chegarem, só o carregador muda.
 
+## Fotos e créditos
+
+As fotos ficam em [`src/web/public/demo/fotos/`](../src/web/public/demo/fotos) (WebP, até 1200 px no lado maior,
+~12 MB no total) e vão para o `imageUrls` como caminho do próprio site (`/demo/fotos/<arquivo>.webp`): abrem no
+`vite dev` e no `vite preview`. O Catalog aceita esse caminho além de URLs http(s). Na fase C saem da pasta pública e
+passam pelo upload pré-assinado.
+
+Todas vêm do [Unsplash](https://unsplash.com/license) ou do [Pexels](https://www.pexels.com/license/), com a licença de
+cada site (uso livre, crédito não obrigatório, mas registrado). [`creditos.json`](creditos.json) traz, por arquivo,
+o autor, a fonte, o link da foto e a licença. Foto nova: entra em `photos[]` do produto, na pasta e em `creditos.json`;
+o teste de integridade cobra os três.
+
+Pendência: 4 produtos da Casa Bela (`CBU-AF-MONDIAL4L`, `CBU-AF-WALITA3000`, `CBU-LQ-OSTERIZER`, `CBU-LQ-POWERMAX`)
+ainda estão sem foto — o link de download do Pexels aprovado para elas respondeu 404.
+
 ## Testes
 
 ```bash
 cd demo
-npm test                    # carregador + integridade do catalogo.json (sem rede)
+npm test                    # carregador + integridade do catalogo.json, das fotos e dos créditos (sem rede)
 npm run test:integration    # ponta a ponta contra o compose: --reset, completa, repete (apaga os bancos!)
 ```
+
+A integração também abre toda foto dos produtos pelo web: deixe `cd src/web && npm run dev` no ar (ou aponte
+`WEB_URL`, padrão `http://localhost:5173`).
 
 No Windows, rode a integração pelo Git Bash: no PowerShell, `bash` pode ser o do WSL, que não tem `node`.

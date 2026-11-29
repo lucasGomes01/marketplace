@@ -91,11 +91,11 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 
 | ID | Tarefa | Serviço | Depende | Status |
 |---|---|---|---|---|
-| T-030 | **Dados de demo:** `seed-demo --reset` (derruba os bancos, semeia pela API) com lojas, ~80 produtos com fotos licenciadas e pedidos em vários status, a partir de `demo/catalogo.json` já no formato de C/D | Infra + Web | T-028 | todo |
+| T-030 | **Dados de demo:** `seed-demo --reset` (derruba os bancos, semeia pela API) com lojas, ~80 produtos com fotos licenciadas e pedidos em vários status, a partir de `demo/catalogo.json` já no formato de C/D | Infra + Web | T-028 | doing |
 | T-030a | ↳ `seed-demo` de ponta a ponta: reset dos 4 bancos, 2 Lojas e ~6 produtos pela API, idempotente (bala traçadora) | Infra | T-028 | done |
 | T-030b | ↳ Compradores, pedidos e envios de demo: envio em cada etapa, pedido com 2+ Lojas, Rejected determinístico | Infra | T-030a | done |
 | T-030c | ↳ Catálogo completo: 5–6 Lojas, ~80 produtos em 8–10 Departamentos, Categorias e Atributos no formato da T-029 | Infra | T-030a | done |
-| T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | todo |
+| T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | doing |
 | T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028 | todo |
 | T-029b | **Telas:** menu de categorias da API, filtros com contagem na URL, ficha agrupada, campos do anúncio pelo esquema da Categoria | Web | T-029 | todo |
 
