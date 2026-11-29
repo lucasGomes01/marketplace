@@ -15,6 +15,13 @@ export function buildPlan(catalog) {
     }
   }
 
+  const tree = catalog.departments ? indexTree(catalog.departments) : null
+  for (const product of catalog.products) {
+    if (tree) {
+      checkAgainstTree(product, tree, catalog.attributes ?? {})
+    }
+  }
+
   const sellers = catalog.stores.map((store) => ({
     email: store.email,
     name: store.name,
@@ -24,6 +31,64 @@ export function buildPlan(catalog) {
       .map((product) => toProductPayload(product, catalog.attributes ?? {})),
   }))
   return { sellers }
+}
+
+/** Departamento › Categoria (formato da semente da T-029) → slug da Categoria → { departamento, códigos de Atributo }. */
+function indexTree(departments) {
+  const categories = new Map()
+  for (const department of departments) {
+    for (const category of department.categories) {
+      const links = [...(department.attributes ?? []), ...(category.attributes ?? [])]
+      categories.set(category.slug, {
+        department: department.slug,
+        attributes: new Set(links.map((link) => link.code)),
+        required: links.filter((link) => link.required).map((link) => link.code),
+      })
+    }
+  }
+  return categories
+}
+
+function checkAgainstTree(product, tree, attributes) {
+  const category = tree.get(product.category)
+  if (!category || category.department !== product.department) {
+    throw new Error(`Produto "${product.name}": Categoria "${product.category}" não existe no Departamento "${product.department}".`)
+  }
+  for (const code of Object.keys(product.specs ?? {})) {
+    if (!category.attributes.has(code)) {
+      throw new Error(`Produto "${product.name}": Atributo "${code}" não é da Categoria "${product.category}" nem do Departamento.`)
+    }
+    const problem = attributes[code] && valueProblem(attributes[code], product.specs[code])
+    if (problem) {
+      throw new Error(`Produto "${product.name}": Atributo "${code}" ${problem}.`)
+    }
+  }
+  for (const code of category.required) {
+    if (product.specs?.[code] === undefined) {
+      throw new Error(`Produto "${product.name}": Atributo obrigatório "${code}" ausente.`)
+    }
+  }
+}
+
+/** O que há de errado com o valor para o tipo do Atributo (como o `AttributeSchema` da T-029 vai cobrar), ou null. */
+function valueProblem(attribute, value) {
+  const options = attribute.options ?? []
+  switch (attribute.type) {
+    case 'Number':
+      return Number.isFinite(value) ? null : 'espera um número'
+    case 'Boolean':
+      return typeof value === 'boolean' ? null : 'espera true/false'
+    case 'Text':
+      return typeof value === 'string' && value.trim() ? null : 'espera um texto'
+    case 'Option':
+      return options.includes(value) ? null : `espera uma das opções: ${options.join(' | ')}`
+    case 'Options':
+      return Array.isArray(value) && value.length > 0 && value.every((item) => options.includes(item))
+        ? null
+        : `espera uma lista de opções entre: ${options.join(' | ')}`
+    default:
+      return `tem tipo desconhecido "${attribute.type}"`
+  }
 }
 
 /** Um produto do arquivo → corpo do `POST /api/products` de hoje. */

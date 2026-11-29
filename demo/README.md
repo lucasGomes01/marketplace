@@ -23,18 +23,26 @@ Contas de teste (domínio `.test`), **nunca reais**. Senha de todas: **`Demo-Ach
 
 | Conta | Papel | O que mostra |
 |---|---|---|
-| `bitabit@demo.test` | Vendedor — Loja **Bit a Bit Informática** | Notebook, mouse e teclado (recondicionado) em Informática |
-| `casabela@demo.test` | Vendedor — Loja **Casa Bela Utilidades** | Air fryer e liquidificador (usado) em Eletrodomésticos, panelas em Casa |
+| `bitabit@demo.test` | Vendedor — Loja **Bit a Bit Informática** | 13 em Informática: notebooks (um esgotado), mouses e teclados (um recondicionado) |
+| `casabela@demo.test` | Vendedor — Loja **Casa Bela Utilidades** | 14: air fryers, liquidificadores (um usado) e cafeteiras em Eletrodomésticos; panelas em Casa |
+| `sintonia@demo.test` | Vendedor — Loja **Sintonia Eletrônicos** | 19: fones e smart TVs em Eletrônicos; smartphones em Celulares (um recondicionado, um usado) |
+| `oficinadoze@demo.test` | Vendedor — Loja **Oficina do Zé Ferramentas** | 9 em Ferramentas: furadeiras/parafusadeiras (uma esgotada) e jogos de ferramentas |
+| `passocerto@demo.test` | Vendedor — Loja **Passo Certo Moda e Esporte** | 14: camisetas e polos em Moda; tênis de corrida em Esportes |
+| `bemestar@demo.test` | Vendedor — Loja **Bem-Estar Perfumaria** | 9 perfumes nacionais e importados em Beleza |
 
-Até a fase F (Loja com slug), o nome da conta do vendedor é o nome da Loja. Compradores e pedidos chegam na T-030b.
+São 78 produtos em 9 Departamentos (todo atalho do menu tem produtos), cerca de metade com frete grátis e metade com
+preço "de". Até a fase F (Loja com slug), o nome da conta do vendedor é o nome da Loja. Compradores e pedidos chegam na T-030b.
 
 ## `catalogo.json`
 
-Já no formato das fases C/D: `stores[]` (email, nome, slug), `buyers[]`, `products[]` (Loja por slug, `department` e
+Já no formato das fases C/D: `attributes` (código → nome, tipo, unidade, grupo e opções das listas), `departments[]`
+(Departamento › Categoria, cada um com os Atributos que usa, obrigatórios e filtráveis — o formato da semente
+`catalog-seed/categories.json` da T-029), `stores[]` (email, nome, slug), `buyers[]`, `products[]` (Loja por slug, `department` e
 `category` por slug, `specs` tipadas por código de Atributo, `otherSpecs` livres, `photos[]`) e `orders[]`.
 O carregador (`lib/loader.mjs`) converte para o que o `POST /api/products` aceita hoje: Departamento → um dos
 14 códigos de categoria, especificação → par nome/valor com unidade (`"Memória RAM": "8 GB"`), "Outras especificações"
-no fim da ficha. Quando C/D chegarem, só o carregador muda.
+no fim da ficha. Antes disso, recusa o que a T-029 vai recusar: Categoria fora do Departamento, Atributo de fora da
+Categoria, valor do tipo errado, opção que não existe e obrigatório ausente. Quando C/D chegarem, só o carregador muda.
 
 ## Testes
 

@@ -138,6 +138,23 @@ describe('seed-demo', () => {
       assert.ok(notebook.attributes.some((a) => a.name === 'Memória RAM' && a.value === '8 GB'))
     })
 
+    test('a vitrine tem cara de loja: 5–6 Lojas, ~80 produtos em 8–10 Departamentos e os selos aparecendo', async () => {
+      const products = await allProducts(token)
+
+      const sellers = new Set(products.map((p) => p.sellerId))
+      assert.ok(sellers.size >= 5 && sellers.size <= 6, `${sellers.size} Lojas`)
+      assert.ok(products.length >= 75 && products.length <= 90, `${products.length} produtos`)
+      const departments = new Set(products.map((p) => p.category))
+      assert.ok(departments.size >= 8 && departments.size <= 10, `${departments.size} Departamentos`)
+      for (const code of ['eletronicos', 'celulares', 'informatica', 'casa', 'eletrodomesticos', 'ferramentas', 'moda', 'esportes']) {
+        const { body } = await api(`/api/products?category=${code}&pageSize=1`, { token })
+        assert.ok(body.totalCount > 0, `Departamento do menu "${code}" vazio na vitrine`)
+      }
+      assert.ok(products.some((p) => p.freeShipping), 'nenhum frete grátis')
+      assert.ok(products.some((p) => p.originalPrice > p.price), 'nenhum preço "de"')
+      assert.ok(products.some((p) => p.stock === 0), 'nenhum esgotado')
+    })
+
     test('rodar de novo não duplica contas nem produtos', async () => {
       const before = (await allProducts(token)).map((p) => p.id).sort()
 

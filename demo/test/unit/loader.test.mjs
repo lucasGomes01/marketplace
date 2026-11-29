@@ -148,3 +148,83 @@ test('produto de uma Loja que não existe no arquivo é erro', () => {
     /Órfão.*loja-fantasma/,
   )
 })
+
+/** Árvore mínima no formato da semente da T-029: Departamento › Categoria, cada um com seus Atributos. */
+function withTree(products) {
+  return catalog({
+    attributes: {
+      'cor': { name: 'Cor', type: 'Option', options: ['Preto', 'Grafite'] },
+      'memoria-ram': { name: 'Memória RAM', type: 'Number', unit: 'GB' },
+      'conectividade': { name: 'Conectividade', type: 'Options', options: ['Wi-Fi 6', 'USB-C'] },
+      'sem-fio': { name: 'Sem fio', type: 'Boolean' },
+      'processador': { name: 'Processador', type: 'Text' },
+      'dpi': { name: 'Resolução do sensor', type: 'Number', unit: 'DPI' },
+    },
+    departments: [{
+      slug: 'informatica',
+      name: 'Informática',
+      attributes: [{ code: 'cor', filterable: true }],
+      categories: [
+        {
+          slug: 'notebooks',
+          name: 'Notebooks',
+          attributes: [{ code: 'memoria-ram', required: true }, { code: 'conectividade' }, { code: 'sem-fio' }, { code: 'processador' }],
+        },
+        { slug: 'mouses', name: 'Mouses', attributes: [{ code: 'dpi' }] },
+      ],
+    }],
+    products,
+  })
+}
+
+test('com a árvore de Categorias, a Categoria do produto precisa ser do seu Departamento', () => {
+  const plan = buildPlan(withTree([product({ category: 'mouses', specs: { 'dpi': 8000 } })]))
+  assert.equal(plan.sellers[0].products[0].category, 'informatica')
+
+  assert.throws(
+    () => buildPlan(withTree([product({ name: 'Perdido', category: 'racoes' })])),
+    /Perdido.*racoes.*informatica/,
+  )
+})
+
+test('a especificação usa um Atributo da Categoria ou herdado do Departamento; de outra Categoria é erro', () => {
+  const plan = buildPlan(withTree([product({ category: 'mouses', specs: { 'dpi': 8000, 'cor': 'Grafite' } })]))
+  assert.deepEqual(plan.sellers[0].products[0].attributes, [
+    { name: 'Resolução do sensor', value: '8000 DPI' },
+    { name: 'Cor', value: 'Grafite' },
+  ])
+
+  assert.throws(
+    () => buildPlan(withTree([product({ name: 'Mouse com RAM', category: 'mouses', specs: { 'memoria-ram': 8 } })])),
+    /Mouse com RAM.*memoria-ram.*mouses/,
+  )
+})
+
+test('o valor da especificação precisa ser do tipo do Atributo e, nas listas, uma opção existente', () => {
+  const valid = { 'memoria-ram': 8, 'conectividade': ['Wi-Fi 6'], 'sem-fio': true, 'processador': 'Ryzen 5', 'cor': 'Preto' }
+  assert.doesNotThrow(() => buildPlan(withTree([product({ specs: valid })])))
+
+  const broken = [
+    ['memoria-ram', '8 GB'],
+    ['sem-fio', 'Sim'],
+    ['processador', 5],
+    ['cor', 'Rosa'],
+    ['cor', ['Preto']],
+    ['conectividade', ['Wi-Fi 6', 'Ethernet']],
+    ['conectividade', 'Wi-Fi 6'],
+  ]
+  for (const [code, value] of broken) {
+    assert.throws(
+      () => buildPlan(withTree([product({ name: 'Ficha inválida', specs: { ...valid, [code]: value } })])),
+      new RegExp(`Ficha inválida.*${code}`),
+      `${code} = ${JSON.stringify(value)} deveria ser recusado`,
+    )
+  }
+})
+
+test('Atributo obrigatório da Categoria ausente é erro', () => {
+  assert.throws(
+    () => buildPlan(withTree([product({ name: 'Sem RAM', specs: { 'processador': 'Ryzen 5' } })])),
+    /Sem RAM.*memoria-ram/,
+  )
+})

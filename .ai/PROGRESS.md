@@ -2,6 +2,13 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030c Catálogo completo de demo
+- `demo/catalogo.json`: 6 Lojas, 78 produtos reais em 9 Departamentos (todo atalho do menu com produtos), 2 esgotados,
+  frete grátis e preço "de" em ~metade. Árvore Departamento › Categoria (15) com Atributos tipados, opções e
+  obrigatórios fechada no arquivo, no formato da semente da T-029 (ver notas do ticket).
+- O carregador recusa Categoria fora do Departamento, Atributo de fora, tipo errado, opção inexistente e obrigatório ausente.
+- Testes: 20 unitários verdes; 1 de integração novo (contagens pelo gateway), ainda não rodado contra o compose.
+
 ## 2026-11-29 — T-030a `seed-demo` de ponta a ponta (bala traçadora)
 - `demo/seed-demo.sh [--reset]`: o reset para os apps e o gateway, derruba os 4 bancos e sobe de novo; a semente
   (`seed.mjs`, Node sem dependências) cria pela API 2 Lojas e 6 produtos de `demo/catalogo.json` (formato C/D), idempotente.
