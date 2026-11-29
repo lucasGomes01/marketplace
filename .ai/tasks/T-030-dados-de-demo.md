@@ -152,3 +152,6 @@ fotografar cada tela como comprador ou como vendedor. Depois de uma carga, o mes
   `AwaitingPayment`/`Cancelled`/Tentativa recusada (05).
 - 2026-11-29 (`/to-spec`): seams de teste confirmados com o humano (integração pela API + unitário do carregador e
   integridade dos dados). Spec completa; triagem `ready-for-agent`.
+- 2026-11-29 (revisão da fase A): o menu do cabeçalho (8 Departamentos) tem produtos em todos, mas a seção
+  "Departamentos" e a lista de filtros da `HomePage` mostram os 14 códigos, e 5 ficam vazios (brinquedos, livros,
+  automotivo, pet, outros). Decisão do dono: fica para a T-029b, que monta menu e filtros pela API com contagem.
