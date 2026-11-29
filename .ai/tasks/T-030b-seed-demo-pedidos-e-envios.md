@@ -19,7 +19,7 @@ dessas telas.
 - [x] Há pelo menos um pedido `Rejected` com o motivo de estoque do Catalog, montado de forma determinística: produto
       com 1 unidade no carrinho de B, A compra a última unidade e espera `Confirmed`, então B finaliza.
 - [x] Os pedidos vêm de `orders[]` do `demo/catalogo.json` (comprador, itens por sku/quantidade, estado final de cada envio).
-- [x] Rodar de novo sem `--reset` não cria pedidos novos (comprador que já tem pedidos é pulado).
+- [x] Rodar de novo sem `--reset` não cria pedidos novos (desde a revisão da fase A: casa pedido a pedido, ver `demo/README.md`).
 - [x] `demo/README.md` diz qual conta mostra o quê (quem tem o recusado, envio em cada etapa).
 
 ## Testes esperados

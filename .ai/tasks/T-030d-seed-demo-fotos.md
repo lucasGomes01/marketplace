@@ -2,7 +2,7 @@
 
 - **Serviço:** Infra + Web
 - **Depende de:** T-030c
-- **Status:** doing
+- **Status:** done
 - **Triage:** ready-for-human
 
 ## Objetivo
@@ -11,7 +11,7 @@ porque baixar as fotos do Unsplash/Pexels é passo do humano (ou com aprovação
 comprime, registra os créditos e liga as fotos aos produtos.
 
 ## Critérios de aceite (cada um vira ao menos um teste)
-- [ ] Cada produto tem 1–3 fotos WebP de ≈1200 px servidas pela pasta pública do web e gravadas em `imageUrls` como
+- [x] Cada produto tem 1–3 fotos WebP de ≈1200 px servidas pela pasta pública do web e gravadas em `imageUrls` como
       URL relativa (abre no `vite dev` e no `vite preview` do E2E).
 - [x] Toda foto tem crédito em `demo/creditos.json` (autor, fonte, link, licença Unsplash/Pexels).
 - [x] O total das fotos fica em ~10–15 MB.
@@ -29,7 +29,10 @@ comprime, registra os créditos e liga as fotos aos produtos.
 - Pasta das fotos até a fase C: `src/web/public/demo/fotos/` (decisão da T-030).
 - 2026-11-29: 113 fotos aprovadas pelo dono (`.scratch/produto-real/fotos-propostas.json`); 108 baixadas (Unsplash) e
   comprimidas pelo imgproxy local (`rs:fit:1200:1200/q:92/f:webp`) → 11,9 MB. q:80 daria ~5 MB, se quiser mais leve.
-- **Pendente (critério 1 em aberto):** os 5 links de download do Pexels aprovados (`/photo/<id>/download/`) responderam
+- 2026-11-29 (revisão): as mesmas 5 fotos aprovadas do Pexels baixadas pelo CDN
+  (`images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg`) e comprimidas igual às outras; `AWAITING_PHOTO` saiu do
+  teste. Total 12,5 MB. Critério 1 fechado.
+- ~~Pendente (critério 1 em aberto)~~: os 5 links de download do Pexels aprovados (`/photo/<id>/download/`) responderam
   404. Sem foto ficam `CBU-AF-MONDIAL4L`, `CBU-AF-WALITA3000`, `CBU-LQ-OSTERIZER` e `CBU-LQ-POWERMAX` (a
   `CBU-LQ-WALITA5000` ficou só com a foto do Unsplash). Trocar de link/foto pede aprovação do dono; o teste de
   integridade lista esses skus em `AWAITING_PHOTO` e falha quando um deles ganhar foto sem sair da lista.

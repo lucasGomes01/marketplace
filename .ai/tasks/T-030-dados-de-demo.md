@@ -2,7 +2,7 @@
 
 - **Serviço:** Infra + Web (script em `demo/`, fotos servidas pelo web)
 - **Depende de:** T-028
-- **Status:** todo
+- **Status:** done
 - **Triage:** ready-for-agent
 
 ## Objetivo
@@ -99,23 +99,23 @@ fotografar cada tela como comprador ou como vendedor. Depois de uma carga, o mes
   com `freeShipping`, alguns com `originalPrice` maior que o preço, ao menos um com estoque 0 ao final.
 
 ## Critérios de aceite (cada um vira ao menos um teste)
-- [ ] Dado o compose no ar com dados de carga, quando rodo `demo/seed-demo.sh --reset`, então os 4 bancos
+- [x] Dado o compose no ar com dados de carga, quando rodo `demo/seed-demo.sh --reset`, então os 4 bancos
       (UsersDb, CatalogDb, CartDb, OrdersDb) são derrubados, os apps reiniciam e recriam o esquema, e a vitrine
       não tem nenhum produto "Carga …" nem conta `@load.test`.
-- [ ] Dado o reset, quando a semente termina, então existem 5–6 vendedores com nome de loja e ~80 produtos em
+- [x] Dado o reset, quando a semente termina, então existem 5–6 vendedores com nome de loja e ~80 produtos em
       8–10 departamentos, cada um com 1–3 fotos que abrem no navegador.
-- [ ] A semente fala só com o gateway (como o front); o único acesso direto ao SQL é o `DROP DATABASE` do reset.
-- [ ] Os dados vêm de `demo/catalogo.json`, que já traz Departamento › Categoria e especificações tipadas
+- [x] A semente fala só com o gateway (como o front); o único acesso direto ao SQL é o `DROP DATABASE` do reset.
+- [x] Os dados vêm de `demo/catalogo.json`, que já traz Departamento › Categoria e especificações tipadas
       (no formato da semente da T-029); o carregador converte para o que a API aceita hoje (14 códigos + ficha livre).
-- [ ] Existem pedidos em vários status: Confirmed com envio em cada etapa (AwaitingPicking, Picked, Packed, Shipped,
+- [x] Existem pedidos em vários status: Confirmed com envio em cada etapa (AwaitingPicking, Picked, Packed, Shipped,
       Delivered), ao menos um pedido com 2+ Lojas e ao menos um Rejected (sem estoque), feitos por 3–4 compradores de demo.
-- [ ] Rodar sem `--reset` num banco já semeado não duplica nada (idempotente: confere antes de criar), e completa uma
+- [x] Rodar sem `--reset` num banco já semeado não duplica nada (idempotente: confere antes de criar), e completa uma
       execução que parou no meio.
-- [ ] Gateway fora do ar → o comando termina com erro e mensagem dizendo para subir o compose (`--profile apps`).
-- [ ] Toda foto tem crédito em `demo/creditos.json` (autor, fonte, link, licença Unsplash/Pexels); o total de fotos
+- [x] Gateway fora do ar → o comando termina com erro e mensagem dizendo para subir o compose (`--profile apps`).
+- [x] Toda foto tem crédito em `demo/creditos.json` (autor, fonte, link, licença Unsplash/Pexels); o total de fotos
       fica em ~10–15 MB (≈1200 px, WebP).
-- [ ] As contas de demo e a senha delas ficam documentadas em `demo/README.md` (contas de teste, nunca reais).
-- [ ] `load/README.md` ganha a linha "depois de uma carga, `demo/seed-demo.sh --reset` volta a vitrine ao estado de demo".
+- [x] As contas de demo e a senha delas ficam documentadas em `demo/README.md` (contas de teste, nunca reais).
+- [x] `load/README.md` ganha a linha "depois de uma carga, `demo/seed-demo.sh --reset` volta a vitrine ao estado de demo".
 
 ## Decisões de teste
 - **Bom teste aqui** olha só comportamento externo: o que o carregador devolve para uma entrada, e o que a API do

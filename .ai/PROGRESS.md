@@ -2,6 +2,11 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030 revisão da fase A (T-030 e T-030d done)
+- 5 fotos do Pexels aprovadas baixadas pelo CDN (113/113, 12,5 MB); seed retoma pedido a pedido (casa por itens, avança
+  envios a meio caminho, `!` para o que não dá para refazer); limpezas no loader/api/seeder; Catalog pina "/" recusado
+  em `imageUrls`. Testes: demo 30 unit + 9 integração, Catalog unit 100, web 97 + lint + build verdes.
+
 ## 2026-11-29 — T-030d Fotos licenciadas e créditos (doing: falta foto de 4 produtos)
 - 108 das 113 fotos aprovadas (Unsplash) em `src/web/public/demo/fotos/`: WebP ≤1200 px pelo imgproxy local (q:92),
   11,9 MB; `demo/creditos.json` (autor, fonte, link, licença) e `photos[]` no `catalogo.json`.
