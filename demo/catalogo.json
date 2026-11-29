@@ -22,7 +22,11 @@
     { "slug": "bit-a-bit", "email": "bitabit@demo.test", "name": "Bit a Bit Informática" },
     { "slug": "casa-bela", "email": "casabela@demo.test", "name": "Casa Bela Utilidades" }
   ],
-  "buyers": [],
+  "buyers": [
+    { "email": "ana@demo.test", "name": "Ana Souza" },
+    { "email": "bruno@demo.test", "name": "Bruno Lima" },
+    { "email": "carla@demo.test", "name": "Carla Mendes" }
+  ],
   "products": [
     {
       "store": "bit-a-bit",
@@ -172,7 +176,68 @@
       },
       "otherSpecs": [{ "name": "Estado", "value": "Usado por 6 meses, funcionando perfeitamente" }],
       "photos": []
+    },
+    {
+      "store": "casa-bela",
+      "department": "eletrodomesticos",
+      "category": "cafeteiras",
+      "name": "Cafeteira expresso Oster PrimaLatte 19 bar com vaporizador",
+      "description": "Cafeteira expresso com bomba de 19 bar, reservatório de leite removível e vaporizador automático para cappuccino e latte. Última unidade do mostruário.",
+      "brand": "Oster",
+      "sku": "CBU-CF-PRIMALATTE",
+      "condition": "New",
+      "price": 899.9,
+      "originalPrice": 1099,
+      "stock": 1,
+      "weightGrams": 4800,
+      "dimensionsCm": { "length": 30, "width": 24, "height": 32 },
+      "warrantyMonths": 12,
+      "freeShipping": true,
+      "specs": {
+        "capacidade-litros": 1.5,
+        "potencia": 1238,
+        "voltagem": "127V",
+        "cor": "Prata"
+      },
+      "photos": []
     }
   ],
-  "orders": []
+  "orders": [
+    {
+      "id": "ana-1",
+      "buyer": "ana@demo.test",
+      "items": [{ "sku": "BAB-NB-IDEAPAD3", "quantity": 1 }, { "sku": "CBU-AF-MONDIAL4L", "quantity": 1 }],
+      "shipments": { "bit-a-bit": "Delivered", "casa-bela": "Shipped" }
+    },
+    {
+      "id": "ana-2",
+      "buyer": "ana@demo.test",
+      "items": [{ "sku": "BAB-MS-MXMASTER3S", "quantity": 1 }],
+      "shipments": { "bit-a-bit": "AwaitingPicking" }
+    },
+    {
+      "id": "bruno-1",
+      "buyer": "bruno@demo.test",
+      "items": [{ "sku": "CBU-PN-PARIS5", "quantity": 1 }, { "sku": "BAB-TC-K552", "quantity": 2 }],
+      "shipments": { "casa-bela": "Packed", "bit-a-bit": "Picked" }
+    },
+    {
+      "id": "carla-1",
+      "buyer": "carla@demo.test",
+      "items": [{ "sku": "CBU-CF-PRIMALATTE", "quantity": 1 }],
+      "shipments": { "casa-bela": "Picked" }
+    },
+    {
+      "id": "bruno-2",
+      "buyer": "bruno@demo.test",
+      "items": [{ "sku": "CBU-CF-PRIMALATTE", "quantity": 1 }],
+      "rejectedBy": "carla-1"
+    },
+    {
+      "id": "carla-2",
+      "buyer": "carla@demo.test",
+      "items": [{ "sku": "CBU-LQ-WALITA5000", "quantity": 1 }, { "sku": "BAB-MS-MXMASTER3S", "quantity": 1 }],
+      "shipments": { "casa-bela": "Delivered", "bit-a-bit": "Packed" }
+    }
+  ]
 }

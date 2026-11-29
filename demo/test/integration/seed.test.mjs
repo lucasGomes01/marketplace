@@ -65,6 +65,23 @@ async function login(email, password) {
   return api('/api/auth/login', { method: 'POST', body: { email, password } })
 }
 
+/** Token de uma conta de demo (senha do arquivo). */
+async function tokenOf(email) {
+  const auth = await login(email, catalog.password)
+  assert.equal(auth.status, 200, email)
+  return auth.body.accessToken
+}
+
+/** Ids dos pedidos de todos os compradores de demo. */
+async function allOrderIds() {
+  const ids = []
+  for (const buyer of catalog.buyers) {
+    const { body } = await api('/api/orders', { token: await tokenOf(buyer.email) })
+    ids.push(...body.map((o) => o.id))
+  }
+  return ids.sort()
+}
+
 describe('seed-demo', () => {
   let token // de uma conta de demo, só para ler a vitrine sem cache
 
@@ -97,6 +114,8 @@ describe('seed-demo', () => {
         ...catalog,
         stores: [firstStore],
         products: catalog.products.filter((p) => p.store === firstStore.slug).slice(0, 2),
+        buyers: [],
+        orders: [],
       }
       const file = join(await mkdtemp(join(tmpdir(), 'seed-demo-')), 'catalogo.json')
       await writeFile(file, JSON.stringify(partial))
@@ -138,14 +157,49 @@ describe('seed-demo', () => {
       assert.ok(notebook.attributes.some((a) => a.name === 'Memória RAM' && a.value === '8 GB'))
     })
 
-    test('rodar de novo não duplica contas nem produtos', async () => {
+    test('cada comprador vê os pedidos dele, com o recusado por falta de estoque e o motivo do Catalog', async () => {
+      for (const buyer of catalog.buyers) {
+        const mine = catalog.orders.filter((o) => o.buyer === buyer.email)
+        const { body: orders } = await api('/api/orders', { token: await tokenOf(buyer.email) })
+
+        assert.deepEqual(
+          orders.map((o) => o.status).sort(),
+          mine.map((o) => (o.rejectedBy ? 'Rejected' : 'Confirmed')).sort(),
+          buyer.email,
+        )
+        assert.deepEqual(
+          orders.filter((o) => o.status === 'Confirmed').map((o) => o.shipments.length).sort(),
+          mine.filter((o) => !o.rejectedBy).map((o) => Object.keys(o.shipments).length).sort(),
+          `${buyer.email}: um envio por Loja do pedido`,
+        )
+        for (const rejected of orders.filter((o) => o.status === 'Rejected')) {
+          assert.match(rejected.rejectionReason, /Estoque insuficiente/)
+        }
+      }
+    })
+
+    test('cada Loja vê em "Pedidos a despachar" os envios parados no estado do arquivo', async () => {
+      const seen = new Set()
+      for (const store of catalog.stores) {
+        const expected = catalog.orders.flatMap((o) => (o.shipments?.[store.slug] ? [o.shipments[store.slug]] : []))
+        const { body: shipments } = await api('/api/shipments', { token: await tokenOf(store.email) })
+
+        assert.deepEqual(shipments.map((s) => s.status).sort(), expected.sort(), store.email)
+        shipments.forEach((s) => seen.add(s.status))
+      }
+      assert.deepEqual([...seen].sort(), ['AwaitingPicking', 'Delivered', 'Packed', 'Picked', 'Shipped'])
+    })
+
+    test('rodar de novo não duplica contas, produtos nem pedidos', async () => {
       const before = (await allProducts(token)).map((p) => p.id).sort()
+      const ordersBefore = await allOrderIds()
 
       const { code, output } = seedDemo()
 
       assert.equal(code, 0, output)
       const after = (await allProducts(token)).map((p) => p.id).sort()
       assert.deepEqual(after, before)
+      assert.deepEqual(await allOrderIds(), ordersBefore)
     })
   })
 })

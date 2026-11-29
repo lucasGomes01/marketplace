@@ -2,6 +2,13 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030b Compradores, pedidos e envios de demo
+- `catalogo.json` ganha 3 compradores e 6 pedidos (`orders[]` por sku, estado final por Loja; recusado com `rejectedBy`);
+  o seed faz carrinho → checkout → espera, avança cada envio até o estado e confirma "Recebi"; comprador com pedidos é pulado.
+- Envio em cada etapa, 3 pedidos com 2 Lojas, Rejected determinístico (Cafeteira com 1 unidade, que termina esgotada).
+- Testes: 17 unitários e 6 de integração (pedidos por comprador, envios por Loja, motivo, segunda rodada sem pedido novo).
+- Alerta: rodar a integração pelo Git Bash (no PowerShell `bash` pode ser o do WSL, sem `node`). Stack ficou semeada.
+
 ## 2026-11-29 — T-030a `seed-demo` de ponta a ponta (bala traçadora)
 - `demo/seed-demo.sh [--reset]`: o reset para os apps e o gateway, derruba os 4 bancos e sobe de novo; a semente
   (`seed.mjs`, Node sem dependências) cria pela API 2 Lojas e 6 produtos de `demo/catalogo.json` (formato C/D), idempotente.
