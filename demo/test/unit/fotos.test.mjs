@@ -30,19 +30,9 @@ function webpSize(buffer) {
   throw new Error(`chunk WebP desconhecido: ${chunk}`)
 }
 
-/**
- * Pendência conhecida (T-030d): o link de download aprovado destas fotos do Pexels respondeu 404, e trocar por outra
- * foto ou outro link pede aprovação do dono. Quando a foto chegar, tire o sku daqui: o teste abaixo cobra isso.
- */
-const AWAITING_PHOTO = new Set(['CBU-AF-MONDIAL4L', 'CBU-AF-WALITA3000', 'CBU-LQ-OSTERIZER', 'CBU-LQ-POWERMAX'])
-
 test('todo produto tem 1–3 fotos, sem repetir foto entre produtos', () => {
   for (const product of catalog.products) {
     const count = product.photos?.length ?? 0
-    if (AWAITING_PHOTO.has(product.sku)) {
-      assert.equal(count, 0, `${product.sku} já tem foto: tire-o de AWAITING_PHOTO`)
-      continue
-    }
     assert.ok(count >= 1 && count <= 3, `${product.sku}: ${count} fotos`)
   }
   assert.equal(new Set(cited).size, cited.length, 'foto citada por mais de um produto')

@@ -376,7 +376,7 @@
         "antiaderente": true,
         "cor": "Inox"
       },
-      "photos": []
+      "photos": ["cbu-af-mondial4l-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -425,7 +425,7 @@
         "cor": "Preto"
       },
       "otherSpecs": [{ "name": "Estado", "value": "Usado por 6 meses, funcionando perfeitamente" }],
-      "photos": ["cbu-lq-walita5000-2.webp"]
+      "photos": ["cbu-lq-walita5000-1.webp", "cbu-lq-walita5000-2.webp"]
     },
     {
       "store": "casa-bela",
@@ -736,7 +736,7 @@
         "potencia": 1400,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["cbu-af-walita3000-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -786,7 +786,7 @@
         "potencia": 600,
         "cor": "Prata"
       },
-      "photos": []
+      "photos": ["cbu-lq-osterizer-1.webp"]
     },
     {
       "store": "casa-bela",
@@ -812,7 +812,7 @@
         "potencia": 1000,
         "cor": "Preto"
       },
-      "photos": []
+      "photos": ["cbu-lq-powermax-1.webp"]
     },
     {
       "store": "casa-bela",
