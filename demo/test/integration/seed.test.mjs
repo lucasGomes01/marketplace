@@ -133,11 +133,34 @@ describe('seed-demo', () => {
       assert.deepEqual(products.map((p) => p.name).sort(), partial.products.map((p) => p.name).sort())
     })
 
+    test('uma semente que parou no meio dos pedidos deixa pedidos feitos e envios a meio caminho', async () => {
+      // Só 2 pedidos, com os envios ainda atrás do estado final do arquivo; o resto dos pedidos fica para a próxima.
+      const early = {
+        'ana-1': { 'bit-a-bit': 'Picked', 'casa-bela': 'AwaitingPicking' },
+        'bruno-1': { 'casa-bela': 'Packed', 'bit-a-bit': 'AwaitingPicking' },
+      }
+      const orders = catalog.orders
+        .filter((o) => o.id in early)
+        .map((o) => ({ ...o, shipments: early[o.id] }))
+      const skus = new Set(orders.flatMap((o) => o.items.map((i) => i.sku)))
+      const partial = { ...catalog, products: catalog.products.filter((p) => skus.has(p.sku)), orders }
+      const file = join(await mkdtemp(join(tmpdir(), 'seed-demo-')), 'catalogo.json')
+      await writeFile(file, JSON.stringify(partial))
+
+      const { code, output } = seedDemo([], { DEMO_CATALOG: file })
+
+      assert.equal(code, 0, output)
+      const { body: anas } = await api('/api/orders', { token: await tokenOf('ana@demo.test') })
+      assert.equal(anas.length, 1)
+      assert.deepEqual(anas[0].shipments.map((s) => s.status).sort(), ['AwaitingPicking', 'Picked'])
+    })
+
     test('sem --reset, completa o que faltou: todas as Lojas com nome de conta e todos os produtos com ficha', async () => {
       const { code, output } = seedDemo()
 
       assert.equal(code, 0, output)
       assert.match(output, /Resumo/)
+      assert.doesNotMatch(output, /^\s*! /m, 'algum pedido do arquivo não pôde ser refeito')
       const products = await allProducts(token)
       assert.equal(products.length, catalog.products.length)
       assert.ok(!products.some((p) => p.name.startsWith('Carga')))

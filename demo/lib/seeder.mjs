@@ -1,16 +1,17 @@
 // Executor: aplica o plano do carregador pela API, conferindo antes de criar (idempotente).
-import { tokenClaims } from './api.mjs'
+import { ApiError, tokenClaims } from './api.mjs'
 import { SHIPMENT_STATUSES } from './loader.mjs'
 
 /**
- * Aplica o plano e devolve o resumo { accounts: {created, existing}, products: {created, existing} }.
+ * Aplica o plano e devolve o resumo { accounts, products, orders } com quantos foram criados e quantos já existiam
+ * (e, nos pedidos, quantos do plano não deu para refazer).
  * `log` recebe uma linha de progresso por passo.
  */
 export async function applyPlan(api, plan, log = () => {}) {
   const summary = {
     accounts: { created: 0, existing: 0 },
     products: { created: 0, existing: 0 },
-    orders: { created: 0, existing: 0 },
+    orders: { created: 0, existing: 0, missing: 0 },
   }
   const sellers = new Map() // email → { token, id }
   const productIds = new Map() // sku → id
@@ -38,19 +39,29 @@ export async function applyPlan(api, plan, log = () => {}) {
     }
   }
 
-  // Compradores: quem já tem pedidos é pulado inteiro (os pedidos dele já foram feitos numa execução anterior).
+  // Compradores e os pedidos que já fizeram (numa execução anterior, talvez interrompida).
   const buyers = new Map() // email → token
-  const done = new Set()
+  const placedBefore = new Map() // email → pedidos já feitos que ainda não casaram com um pedido do plano
   for (const buyer of plan.buyers ?? []) {
     const { token, created } = await ensureAccount(api, buyer)
     summary.accounts[created ? 'created' : 'existing']++
     buyers.set(buyer.email, token)
     const orders = await api.listOrders(token)
-    if (orders.length > 0) {
-      done.add(buyer.email)
-    }
+    placedBefore.set(buyer.email, orders)
     log(`Comprador ${buyer.name} (${buyer.email}): ${created ? 'conta criada' : 'conta já existia'}` +
       (orders.length > 0 ? `, já tem ${orders.length} pedido(s)` : ''))
+  }
+
+  // Cada pedido do plano casa com um já feito do mesmo comprador, no mesmo estado e com os mesmos itens.
+  const all = plan.orders ?? []
+  const existing = new Map() // id do pedido no plano → pedido já feito
+  for (const order of all) {
+    const key = itemsKey(order.items.map((item) => ({ productId: productIds.get(item.sku), quantity: item.quantity })))
+    const candidates = placedBefore.get(order.buyer) ?? []
+    const index = candidates.findIndex((placed) => placed.status === order.status && itemsKey(placed.items) === key)
+    if (index >= 0) {
+      existing.set(order.id, candidates.splice(index, 1)[0])
+    }
   }
 
   const fillCart = async (order) => {
@@ -66,52 +77,107 @@ export async function applyPlan(api, plan, log = () => {}) {
     const token = buyers.get(order.buyer)
     const placed = await api.waitForOrder(token, await api.checkout(token))
     if (placed.status !== order.status) {
-      throw new Error(`Pedido "${order.id}": esperava ${order.status}, saiu ${placed.status}` +
+      throw new OrderMismatch(`esperava ${order.status}, saiu ${placed.status}` +
         (placed.rejectionReason ? ` (${placed.rejectionReason})` : ''))
     }
     summary.orders.created++
     return placed
   }
+  const missing = (order, reason) => {
+    summary.orders.missing++
+    log(`  ! ${order.id} (${order.buyer}): ${reason}; só sai com --reset`)
+  }
+  /** Tenta criar o pedido; se não der para refazer, avisa e devolve null. */
+  const attempt = async (order, create) => {
+    try {
+      return await create()
+    } catch (error) {
+      if (!couldNotRecreate(error)) {
+        throw error
+      }
+      missing(order, `não deu para refazer (${error.message})`)
+      return null
+    }
+  }
 
-  const all = plan.orders ?? []
   for (const order of all.filter((o) => o.status === 'Confirmed')) {
+    const token = buyers.get(order.buyer)
     const losers = all.filter((o) => o.rejectedBy === order.id)
-    if (done.has(order.buyer)) {
+    const found = existing.get(order.id)
+    if (found) {
       summary.orders.existing++
-      for (const loser of losers.filter((l) => !done.has(l.buyer))) {
-        log(`  ! ${loser.id}: o pedido ${order.id} já foi feito antes; o recusado só sai com --reset`)
+      await advanceShipments(api, found, order, token, sellers)
+      log(`  = ${order.id} (${order.buyer}): ${describeShipments(order)}`)
+      for (const loser of losers) {
+        if (existing.has(loser.id)) {
+          summary.orders.existing++
+          log(`  = ${loser.id} (${loser.buyer}): Rejected`)
+        } else {
+          missing(loser, `o pedido ${order.id} já foi feito antes, então o recusado não tem como sair igual`)
+        }
       }
       continue
     }
 
     // Recusado determinístico: o perdedor já tem o produto no carrinho antes do vencedor levar a última unidade.
-    const pending = losers.filter((l) => !done.has(l.buyer))
-    for (const loser of pending) {
-      await fillCart(loser)
+    const pending = losers.filter((loser) => !existing.has(loser.id))
+    summary.orders.existing += losers.length - pending.length
+    const placed = await attempt(order, async () => {
+      for (const loser of pending) {
+        await fillCart(loser)
+      }
+      await fillCart(order)
+      return finish(order)
+    })
+    if (!placed) {
+      pending.forEach((loser) => missing(loser, `depende do pedido ${order.id}, que não saiu`))
+      continue
     }
-    await fillCart(order)
-    const placed = await finish(order)
-    await advanceShipments(api, placed, order, buyers.get(order.buyer), sellers)
-    log(`  + ${order.id} (${order.buyer}): ${order.shipments.map((s) => `${s.seller} ${s.status}`).join(', ')}`)
+    await advanceShipments(api, placed, order, token, sellers)
+    log(`  + ${order.id} (${order.buyer}): ${describeShipments(order)}`)
 
     for (const loser of pending) {
-      const rejected = await finish(loser)
-      log(`  + ${loser.id} (${loser.buyer}): Rejected — ${rejected.rejectionReason}`)
+      const rejected = await attempt(loser, () => finish(loser))
+      if (rejected) {
+        log(`  + ${loser.id} (${loser.buyer}): Rejected — ${rejected.rejectionReason}`)
+      }
     }
   }
-  summary.orders.existing += all.filter((o) => o.status === 'Rejected' && done.has(o.buyer)).length
   return summary
 }
 
-/** Leva cada envio até o estado do plano: o vendedor avança etapa a etapa; `Delivered` é o "Recebi" do comprador. */
+/** O pedido saiu diferente do plano. */
+class OrderMismatch extends Error {}
+
+/** Pedido que não dá para refazer (o estoque já foi, o carrinho recusa, saiu outro estado): avisa e segue. */
+function couldNotRecreate(error) {
+  return error instanceof OrderMismatch || (error instanceof ApiError && error.status >= 400 && error.status < 500)
+}
+
+/** Identidade de um pedido para casar plano × pedido já feito: o conjunto de (produto, quantidade). */
+function itemsKey(items) {
+  return items.map(({ productId, quantity }) => `${productId}×${quantity}`).sort().join(' ')
+}
+
+function describeShipments(order) {
+  return order.shipments.map((s) => `${s.seller} ${s.status}`).join(', ')
+}
+
+/**
+ * Leva cada envio do estado em que está até o do plano: o vendedor avança etapa a etapa; `Delivered` é o "Recebi"
+ * do comprador. Envio que já está no estado do plano (ou depois dele) fica como está.
+ */
 async function advanceShipments(api, placed, order, buyerToken, sellers) {
+  const shipped = SHIPMENT_STATUSES.indexOf('Shipped')
   for (const { seller, status } of order.shipments) {
     const { token, id } = sellers.get(seller)
+    const now = placed.shipments?.find((shipment) => shipment.sellerId === id)?.status ?? SHIPMENT_STATUSES[0]
+    const current = SHIPMENT_STATUSES.indexOf(now)
     const target = SHIPMENT_STATUSES.indexOf(status)
-    for (let step = 1; step <= Math.min(target, SHIPMENT_STATUSES.indexOf('Shipped')); step++) {
+    for (let step = current + 1; step <= Math.min(target, shipped); step++) {
       await api.advanceShipment(token, placed.id, SHIPMENT_STATUSES[step])
     }
-    if (status === 'Delivered') {
+    if (status === 'Delivered' && current < target) {
       await api.confirmDelivery(buyerToken, placed.id, id)
     }
   }
