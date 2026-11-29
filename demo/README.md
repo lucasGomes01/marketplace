@@ -23,15 +23,23 @@ Contas de teste (domínio `.test`), **nunca reais**. Senha de todas: **`Demo-Ach
 
 | Conta | Papel | O que mostra |
 |---|---|---|
-| `bitabit@demo.test` | Vendedor — Loja **Bit a Bit Informática** | 13 em Informática: notebooks (um esgotado), mouses e teclados (um recondicionado) |
-| `casabela@demo.test` | Vendedor — Loja **Casa Bela Utilidades** | 14: air fryers, liquidificadores (um usado) e cafeteiras em Eletrodomésticos; panelas em Casa |
+| `bitabit@demo.test` | Vendedor — Loja **Bit a Bit Informática** | 13 em Informática: notebooks (um esgotado), mouses e teclados (um recondicionado). "Despachar": um envio em cada etapa — Aguardando separação (Ana), Separado (Bruno), Embalado (Carla), Entregue (Ana) |
+| `casabela@demo.test` | Vendedor — Loja **Casa Bela Utilidades** | 15: air fryers, liquidificadores (um usado) e cafeteiras (a PrimaLatte termina esgotada) em Eletrodomésticos; panelas em Casa. "Despachar": Separado (Carla), Embalado (Bruno), Enviado (Ana), Entregue (Carla) |
 | `sintonia@demo.test` | Vendedor — Loja **Sintonia Eletrônicos** | 19: fones e smart TVs em Eletrônicos; smartphones em Celulares (um recondicionado, um usado) |
 | `oficinadoze@demo.test` | Vendedor — Loja **Oficina do Zé Ferramentas** | 9 em Ferramentas: furadeiras/parafusadeiras (uma esgotada) e jogos de ferramentas |
 | `passocerto@demo.test` | Vendedor — Loja **Passo Certo Moda e Esporte** | 14: camisetas e polos em Moda; tênis de corrida em Esportes |
 | `bemestar@demo.test` | Vendedor — Loja **Bem-Estar Perfumaria** | 9 perfumes nacionais e importados em Beleza |
+| `ana@demo.test` | Comprador — **Ana Souza** | 2 pedidos confirmados: um com 2 Lojas em etapas diferentes (notebook entregue, air fryer enviado) e um mouse aguardando separação |
+| `bruno@demo.test` | Comprador — **Bruno Lima** | O pedido **recusado** por falta de estoque (cafeteira, com o motivo) e um pedido com 2 Lojas (panelas embaladas, teclados separados) |
+| `carla@demo.test` | Comprador — **Carla Mendes** | A cafeteira que levou a última unidade (separada) e um pedido com 2 Lojas (liquidificador entregue, mouse embalado) |
 
-São 78 produtos em 9 Departamentos (todo atalho do menu tem produtos), cerca de metade com frete grátis e metade com
-preço "de". Até a fase F (Loja com slug), o nome da conta do vendedor é o nome da Loja. Compradores e pedidos chegam na T-030b.
+São 79 produtos em 9 Departamentos (todo atalho do menu tem produtos), cerca de metade com frete grátis e metade com
+preço "de". Até a fase F (Loja com slug), o nome da conta do vendedor é o nome da Loja.
+
+Pedidos: `orders[]` traz o comprador, os itens por sku e o estado final de cada envio por Loja. O recusado é
+determinístico: tem `rejectedBy` apontando o pedido que leva a última unidade; o seed põe o produto no carrinho do
+recusado, faz o outro pedido, espera `Confirmed` e só então finaliza o recusado. Sem `--reset`, comprador que já tem
+pedidos é pulado.
 
 ## `catalogo.json`
 
@@ -51,3 +59,5 @@ cd demo
 npm test                    # carregador + integridade do catalogo.json (sem rede)
 npm run test:integration    # ponta a ponta contra o compose: --reset, completa, repete (apaga os bancos!)
 ```
+
+No Windows, rode a integração pelo Git Bash: no PowerShell, `bash` pode ser o do WSL, que não tem `node`.

@@ -3,11 +3,18 @@
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
 ## 2026-11-29 — T-030c Catálogo completo de demo
-- `demo/catalogo.json`: 6 Lojas, 78 produtos reais em 9 Departamentos (todo atalho do menu com produtos), 2 esgotados,
+- `demo/catalogo.json`: 6 Lojas, 79 produtos reais em 9 Departamentos (todo atalho do menu com produtos), 2 esgotados (3 depois dos pedidos),
   frete grátis e preço "de" em ~metade. Árvore Departamento › Categoria (15) com Atributos tipados, opções e
   obrigatórios fechada no arquivo, no formato da semente da T-029 (ver notas do ticket).
 - O carregador recusa Categoria fora do Departamento, Atributo de fora, tipo errado, opção inexistente e obrigatório ausente.
-- Testes: 20 unitários verdes; 1 de integração novo (contagens pelo gateway), ainda não rodado contra o compose.
+- Testes: 26 unitários verdes (com os da T-030b); 1 de integração novo (contagens pelo gateway), ainda não rodado contra o compose.
+
+## 2026-11-29 — T-030b Compradores, pedidos e envios de demo
+- `catalogo.json` ganha 3 compradores e 6 pedidos (`orders[]` por sku, estado final por Loja; recusado com `rejectedBy`);
+  o seed faz carrinho → checkout → espera, avança cada envio até o estado e confirma "Recebi"; comprador com pedidos é pulado.
+- Envio em cada etapa, 3 pedidos com 2 Lojas, Rejected determinístico (Cafeteira com 1 unidade, que termina esgotada).
+- Testes: 17 unitários e 6 de integração (pedidos por comprador, envios por Loja, motivo, segunda rodada sem pedido novo).
+- Alerta: rodar a integração pelo Git Bash (no PowerShell `bash` pode ser o do WSL, sem `node`). Stack ficou semeada.
 
 ## 2026-11-29 — T-030a `seed-demo` de ponta a ponta (bala traçadora)
 - `demo/seed-demo.sh [--reset]`: o reset para os apps e o gateway, derruba os 4 bancos e sobe de novo; a semente

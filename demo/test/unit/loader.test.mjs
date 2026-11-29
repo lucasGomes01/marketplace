@@ -228,3 +228,98 @@ test('Atributo obrigatório da Categoria ausente é erro', () => {
     /Sem RAM.*memoria-ram/,
   )
 })
+
+/** Duas Lojas, um comprador e produtos com sku, para os testes de pedidos. */
+function storesCatalog(overrides = {}) {
+  return catalog({
+    stores: [
+      { slug: 'bit-a-bit', email: 'bitabit@demo.test', name: 'Bit a Bit Informática' },
+      { slug: 'casa-bela', email: 'casabela@demo.test', name: 'Casa Bela Utilidades' },
+    ],
+    buyers: [{ email: 'ana@demo.test', name: 'Ana Souza' }, { email: 'bruno@demo.test', name: 'Bruno Lima' }],
+    products: [
+      product({ name: 'Mouse', sku: 'BAB-MS', stock: 10 }),
+      product({ name: 'Panela', sku: 'CBU-PN', store: 'casa-bela', department: 'casa', stock: 10 }),
+      product({ name: 'Cafeteira', sku: 'CBU-CF', store: 'casa-bela', department: 'eletrodomesticos', stock: 1 }),
+    ],
+    ...overrides,
+  })
+}
+
+test('cada comprador vira uma conta com a senha de demo', () => {
+  const plan = buildPlan(storesCatalog())
+
+  assert.deepEqual(plan.buyers, [
+    { email: 'ana@demo.test', name: 'Ana Souza', password: 'Senha-de-demo-1' },
+    { email: 'bruno@demo.test', name: 'Bruno Lima', password: 'Senha-de-demo-1' },
+  ])
+})
+
+test('cada pedido sai com os itens por sku resolvidos para produto e Loja, e o estado final de cada envio', () => {
+  const plan = buildPlan(storesCatalog({
+    orders: [{
+      id: 'ana-1',
+      buyer: 'ana@demo.test',
+      items: [{ sku: 'BAB-MS', quantity: 2 }, { sku: 'CBU-PN', quantity: 1 }],
+      shipments: { 'bit-a-bit': 'Delivered', 'casa-bela': 'Packed' },
+    }],
+  }))
+
+  assert.deepEqual(plan.orders, [{
+    id: 'ana-1',
+    buyer: 'ana@demo.test',
+    status: 'Confirmed',
+    items: [
+      { sku: 'BAB-MS', productName: 'Mouse', seller: 'bitabit@demo.test', quantity: 2 },
+      { sku: 'CBU-PN', productName: 'Panela', seller: 'casabela@demo.test', quantity: 1 },
+    ],
+    shipments: [
+      { seller: 'bitabit@demo.test', status: 'Delivered' },
+      { seller: 'casabela@demo.test', status: 'Packed' },
+    ],
+  }])
+})
+
+/** A compra a última Cafeteira; B tinha a mesma no carrinho e é recusado. */
+const lastUnitOrders = [
+  { id: 'ana-1', buyer: 'ana@demo.test', items: [{ sku: 'CBU-CF', quantity: 1 }], shipments: { 'casa-bela': 'AwaitingPicking' } },
+  { id: 'bruno-1', buyer: 'bruno@demo.test', items: [{ sku: 'CBU-CF', quantity: 1 }], rejectedBy: 'ana-1' },
+]
+
+test('pedido com "rejectedBy" sai Rejected, sem envios, apontando o pedido que leva a última unidade', () => {
+  const plan = buildPlan(storesCatalog({ orders: lastUnitOrders }))
+
+  assert.deepEqual(plan.orders[1], {
+    id: 'bruno-1',
+    buyer: 'bruno@demo.test',
+    status: 'Rejected',
+    rejectedBy: 'ana-1',
+    items: [{ sku: 'CBU-CF', productName: 'Cafeteira', seller: 'casabela@demo.test', quantity: 1 }],
+    shipments: [],
+  })
+})
+
+test('o recusado só é determinístico se o pedido que ele perde existe, é de outro comprador e esgota o produto', () => {
+  const withRejected = (rejected, winner = lastUnitOrders[0]) =>
+    () => buildPlan(storesCatalog({ orders: [winner, { ...lastUnitOrders[1], ...rejected }] }))
+
+  assert.throws(withRejected({ rejectedBy: 'fantasma' }), /bruno-1.*fantasma/)
+  assert.throws(withRejected({ buyer: 'ana@demo.test' }), /bruno-1.*outro comprador/)
+  assert.throws(withRejected({ items: [{ sku: 'BAB-MS', quantity: 1 }] }), /bruno-1.*BAB-MS/)
+  assert.throws(
+    withRejected({}, { ...lastUnitOrders[0], items: [{ sku: 'CBU-PN', quantity: 1 }], shipments: { 'casa-bela': 'Packed' } }),
+    /bruno-1.*CBU-CF/,
+  )
+})
+
+test('pedido com sku, comprador ou estado de envio que não existem é erro', () => {
+  const order = (overrides) => () => buildPlan(storesCatalog({
+    orders: [{ id: 'ana-1', buyer: 'ana@demo.test', items: [{ sku: 'BAB-MS', quantity: 1 }], shipments: { 'bit-a-bit': 'Packed' }, ...overrides }],
+  }))
+
+  assert.throws(order({ items: [{ sku: 'NAO-EXISTE', quantity: 1 }] }), /ana-1.*NAO-EXISTE/)
+  assert.throws(order({ buyer: 'ninguem@demo.test' }), /ana-1.*ninguem@demo\.test/)
+  assert.throws(order({ shipments: { 'bit-a-bit': 'Voando' } }), /ana-1.*Voando/)
+  assert.throws(order({ shipments: {} }), /ana-1.*bit-a-bit/, 'toda Loja do pedido precisa do estado final do envio')
+  assert.throws(order({ shipments: { 'bit-a-bit': 'Packed', 'casa-bela': 'Packed' } }), /ana-1.*casa-bela/)
+})

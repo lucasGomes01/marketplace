@@ -35,6 +35,19 @@ test('todo sku é único e todo produto tem marca, descrição, condição, pre�
   }
 })
 
+test('3–4 compradores, cada um com pedidos, cobrindo cada etapa do envio, um pedido de 2+ Lojas e um recusado', () => {
+  const plan = buildPlan(catalog)
+
+  assert.ok(plan.buyers.length >= 3 && plan.buyers.length <= 4, `${plan.buyers.length} compradores`)
+  for (const buyer of plan.buyers) {
+    assert.ok(plan.orders.some((order) => order.buyer === buyer.email), `${buyer.email} sem pedidos`)
+  }
+  const states = new Set(plan.orders.flatMap((order) => order.shipments.map((shipment) => shipment.status)))
+  assert.deepEqual([...states].sort(), ['AwaitingPicking', 'Delivered', 'Packed', 'Picked', 'Shipped'])
+  assert.ok(plan.orders.some((order) => order.shipments.length >= 2), 'nenhum pedido com 2+ Lojas')
+  assert.ok(plan.orders.some((order) => order.status === 'Rejected'), 'nenhum pedido recusado')
+})
+
 test('nenhum nome de produto se repete (a semente procura o produto pelo nome)', () => {
   const names = catalog.products.map((product) => product.name)
   assert.equal(new Set(names).size, names.length)

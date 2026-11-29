@@ -30,7 +30,86 @@ export function buildPlan(catalog) {
       .filter((product) => product.store === store.slug)
       .map((product) => toProductPayload(product, catalog.attributes ?? {})),
   }))
-  return { sellers }
+  const buyers = (catalog.buyers ?? []).map((buyer) => ({
+    email: buyer.email,
+    name: buyer.name,
+    password: catalog.password,
+  }))
+  return { sellers, buyers, orders: toOrders(catalog) }
+}
+
+/** Etapas em que um envio pode parar (o seed avança até lá). */
+export const SHIPMENT_STATUSES = ['AwaitingPicking', 'Picked', 'Packed', 'Shipped', 'Delivered']
+
+/**
+ * Pedidos do arquivo → pedidos do plano: sku → produto e Loja (email do vendedor), estado final por envio.
+ * Pedido com `rejectedBy` é o recusado determinístico: o comprador dele põe os itens no carrinho, o pedido
+ * `rejectedBy` leva a última unidade e só então ele finaliza.
+ */
+function toOrders(catalog) {
+  const storeEmail = new Map(catalog.stores.map((store) => [store.slug, store.email]))
+  const bySku = new Map(catalog.products.map((product) => [product.sku, product]))
+  const buyers = new Set((catalog.buyers ?? []).map((buyer) => buyer.email))
+  const source = catalog.orders ?? []
+  const byId = new Map(source.map((order) => [order.id, order]))
+
+  return source.map((order) => {
+    const fail = (message) => { throw new Error(`Pedido "${order.id}": ${message}`) }
+    if (!buyers.has(order.buyer)) {
+      fail(`comprador "${order.buyer}" não existe em buyers[].`)
+    }
+    const items = order.items.map(({ sku, quantity }) => {
+      const product = bySku.get(sku) ?? fail(`sku "${sku}" não existe em products[].`)
+      return { sku, productName: product.name, seller: storeEmail.get(product.store), quantity }
+    })
+
+    if (order.rejectedBy !== undefined) {
+      checkRejected(order, byId.get(order.rejectedBy), source, bySku, fail)
+      return { id: order.id, buyer: order.buyer, status: 'Rejected', rejectedBy: order.rejectedBy, items, shipments: [] }
+    }
+
+    const stores = new Set(order.items.map(({ sku }) => bySku.get(sku).store))
+    const states = order.shipments ?? {}
+    for (const slug of stores) {
+      if (!(slug in states)) {
+        fail(`falta o estado final do envio da Loja "${slug}".`)
+      }
+    }
+    const shipments = Object.entries(states).map(([slug, status]) => {
+      if (!stores.has(slug)) {
+        fail(`envio da Loja "${slug}", que não tem itens no pedido.`)
+      }
+      if (!SHIPMENT_STATUSES.includes(status)) {
+        fail(`estado de envio "${status}" não é um de ${SHIPMENT_STATUSES.join(', ')}.`)
+      }
+      return { seller: storeEmail.get(slug), status }
+    })
+    return { id: order.id, buyer: order.buyer, status: 'Confirmed', items, shipments }
+  })
+}
+
+/** O recusado só sai igual toda vez se o pedido que ele perde é de outro comprador e esgota cada produto dele. */
+function checkRejected(order, winner, orders, bySku, fail) {
+  if (!winner || winner.rejectedBy !== undefined) {
+    fail(`rejectedBy "${order.rejectedBy}" precisa ser um pedido confirmado do arquivo.`)
+  }
+  if (winner.buyer === order.buyer) {
+    fail(`rejectedBy "${order.rejectedBy}" precisa ser de outro comprador.`)
+  }
+  for (const { sku } of order.items) {
+    if (!winner.items.some((item) => item.sku === sku)) {
+      fail(`o pedido "${winner.id}" não compra o sku "${sku}".`)
+    }
+    const sold = orders
+      .filter((other) => other.rejectedBy === undefined)
+      .flatMap((other) => other.items)
+      .filter((item) => item.sku === sku)
+      .reduce((total, item) => total + item.quantity, 0)
+    if (sold !== bySku.get(sku).stock) {
+      fail(`os pedidos confirmados compram ${sold} de "${sku}", mas o estoque é ${bySku.get(sku).stock}: ` +
+        'precisam esgotar o produto para o recusado ser determinístico.')
+    }
+  }
 }
 
 /** Departamento › Categoria (formato da semente da T-029) → slug da Categoria → { departamento, códigos de Atributo }. */

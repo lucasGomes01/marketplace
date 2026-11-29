@@ -272,7 +272,11 @@
     { "slug": "passo-certo", "email": "passocerto@demo.test", "name": "Passo Certo Moda e Esporte" },
     { "slug": "bem-estar", "email": "bemestar@demo.test", "name": "Bem-Estar Perfumaria" }
   ],
-  "buyers": [],
+  "buyers": [
+    { "email": "ana@demo.test", "name": "Ana Souza" },
+    { "email": "bruno@demo.test", "name": "Bruno Lima" },
+    { "email": "carla@demo.test", "name": "Carla Mendes" }
+  ],
   "products": [
     {
       "store": "bit-a-bit",
@@ -421,6 +425,32 @@
         "cor": "Preto"
       },
       "otherSpecs": [{ "name": "Estado", "value": "Usado por 6 meses, funcionando perfeitamente" }],
+      "photos": []
+    },
+    {
+      "store": "casa-bela",
+      "department": "eletrodomesticos",
+      "category": "cafeteiras",
+      "name": "Cafeteira expresso Oster PrimaLatte 19 bar com vaporizador",
+      "description": "Cafeteira expresso com bomba de 19 bar, reservatório de leite removível e vaporizador automático para cappuccino e latte. Última unidade do mostruário.",
+      "brand": "Oster",
+      "sku": "CBU-CF-PRIMALATTE",
+      "condition": "New",
+      "price": 899.9,
+      "originalPrice": 1099,
+      "stock": 1,
+      "weightGrams": 4800,
+      "dimensionsCm": { "length": 30, "width": 24, "height": 32 },
+      "warrantyMonths": 12,
+      "freeShipping": true,
+      "specs": {
+        "tipo-cafeteira": "Expresso",
+        "pressao-bar": 19,
+        "capacidade-litros": 1.5,
+        "potencia": 1238,
+        "voltagem": "127V",
+        "cor": "Prata"
+      },
       "photos": []
     },
     {
@@ -788,24 +818,24 @@
       "store": "casa-bela",
       "department": "eletrodomesticos",
       "category": "cafeteiras",
-      "name": "Cafeteira expresso Oster PrimaLatte 19 bar Inox",
-      "description": "Expresso, cappuccino e latte com um toque: reservatório de leite removível e bomba italiana de 19 bar.",
-      "brand": "Oster",
-      "sku": "CBU-CF-PRIMALATTE",
+      "name": "Cafeteira expresso Electrolux Chef Crema 15 bar Inox",
+      "description": "Expresso cremoso com bomba de 15 bar, bico vaporizador para espumar o leite e bandeja que aquece as xícaras.",
+      "brand": "Electrolux",
+      "sku": "CBU-CF-CHEFCREMA",
       "condition": "New",
-      "price": 999.9,
-      "originalPrice": 1299,
+      "price": 749.9,
+      "originalPrice": 899.9,
       "stock": 5,
-      "weightGrams": 4500,
+      "weightGrams": 4200,
       "dimensionsCm": { "length": 30, "width": 24, "height": 30 },
       "warrantyMonths": 12,
       "freeShipping": true,
       "specs": {
         "tipo-cafeteira": "Expresso",
-        "capacidade-litros": 1.5,
-        "pressao-bar": 19,
+        "capacidade-litros": 1.25,
+        "pressao-bar": 15,
         "voltagem": "127V",
-        "potencia": 1240,
+        "potencia": 1350,
         "cor": "Inox"
       },
       "photos": []
@@ -2266,5 +2296,42 @@
       "photos": []
     }
   ],
-  "orders": []
+  "orders": [
+    {
+      "id": "ana-1",
+      "buyer": "ana@demo.test",
+      "items": [{ "sku": "BAB-NB-IDEAPAD3", "quantity": 1 }, { "sku": "CBU-AF-MONDIAL4L", "quantity": 1 }],
+      "shipments": { "bit-a-bit": "Delivered", "casa-bela": "Shipped" }
+    },
+    {
+      "id": "ana-2",
+      "buyer": "ana@demo.test",
+      "items": [{ "sku": "BAB-MS-MXMASTER3S", "quantity": 1 }],
+      "shipments": { "bit-a-bit": "AwaitingPicking" }
+    },
+    {
+      "id": "bruno-1",
+      "buyer": "bruno@demo.test",
+      "items": [{ "sku": "CBU-PN-PARIS5", "quantity": 1 }, { "sku": "BAB-TC-K552", "quantity": 2 }],
+      "shipments": { "casa-bela": "Packed", "bit-a-bit": "Picked" }
+    },
+    {
+      "id": "carla-1",
+      "buyer": "carla@demo.test",
+      "items": [{ "sku": "CBU-CF-PRIMALATTE", "quantity": 1 }],
+      "shipments": { "casa-bela": "Picked" }
+    },
+    {
+      "id": "bruno-2",
+      "buyer": "bruno@demo.test",
+      "items": [{ "sku": "CBU-CF-PRIMALATTE", "quantity": 1 }],
+      "rejectedBy": "carla-1"
+    },
+    {
+      "id": "carla-2",
+      "buyer": "carla@demo.test",
+      "items": [{ "sku": "CBU-LQ-WALITA5000", "quantity": 1 }, { "sku": "BAB-MS-MXMASTER3S", "quantity": 1 }],
+      "shipments": { "casa-bela": "Delivered", "bit-a-bit": "Packed" }
+    }
+  ]
 }

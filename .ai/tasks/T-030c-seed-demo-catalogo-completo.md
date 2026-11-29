@@ -33,7 +33,7 @@ reais em 8–10 Departamentos, com fichas consistentes e os selos da vitrine apa
   `options` = labels das listas) e `departments[]` → `categories[]`, cada nó com `attributes: [{ code, required?, filterable? }]`
   (= `CategoryAttributes`; a Categoria herda os do Departamento). Só `Option`/`Options`/`Boolean` são `filterable`.
 - 9 Departamentos (os 8 do menu + Beleza; slug = código atual) e 15 Categorias com 5–8 Atributos cada (herdados incluídos),
-  48 Atributos no total. 6 Lojas, 78 produtos (os 6 da T-030a intactos), 2 esgotados, frete grátis e preço "de" em ~metade.
+  48 Atributos no total. 6 Lojas, 79 produtos (os 6 da T-030a intactos; a cafeteira da T-030b só ganhou `tipo-cafeteira`, obrigatório da Categoria, e `pressao-bar`), 2 esgotados mais a cafeteira ao fim dos pedidos, frete grátis e preço "de" em ~metade.
 - O carregador valida contra a árvore **quando `departments` existe** (Categoria do Departamento, Atributo da Categoria ou
   herdado, tipo do valor, opção existente, obrigatórios) — o mesmo que o `AttributeSchema` da T-029 vai cobrar.
 - Código da opção na T-029: hoje o arquivo guarda só o label; o `Code` de `AttributeOptions` pode ser o slug do label.
