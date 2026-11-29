@@ -29,18 +29,15 @@ export function createApi(gateway) {
     async waitForHealth(services, timeoutMs) {
       const deadline = Date.now() + timeoutMs
       for (const service of services) {
-        for (;;) {
+        const up = await poll(deadline, 2000, async () => {
           try {
-            if ((await fetch(`${gateway}/health/${service}`)).ok) {
-              break
-            }
+            return (await fetch(`${gateway}/health/${service}`)).ok || undefined
           } catch {
-            // Ainda subindo (ou o compose não está no ar).
+            return undefined // Ainda subindo (ou o compose não está no ar).
           }
-          if (Date.now() > deadline) {
-            return false
-          }
-          await new Promise((resolve) => setTimeout(resolve, 2000))
+        })
+        if (!up) {
+          return false
         }
       }
       return true
@@ -79,23 +76,21 @@ export function createApi(gateway) {
      * 404 é esperado no começo: o checkout é assíncrono.
      */
     async waitForOrder(token, orderId, timeoutMs = 60_000) {
-      const deadline = Date.now() + timeoutMs
-      for (;;) {
+      const order = await poll(Date.now() + timeoutMs, 500, async () => {
         try {
-          const order = await call(`pedido ${orderId}`, `/api/orders/${encodeURIComponent(orderId)}`, { token })
-          if (order.status !== 'Pending') {
-            return order
-          }
+          const found = await call(`pedido ${orderId}`, `/api/orders/${encodeURIComponent(orderId)}`, { token })
+          return found.status !== 'Pending' ? found : undefined
         } catch (error) {
           if (error.status !== 404) {
             throw error
           }
+          return undefined
         }
-        if (Date.now() > deadline) {
-          throw new Error(`O pedido ${orderId} não saiu de Pending em ${timeoutMs / 1000} s.`)
-        }
-        await new Promise((resolve) => setTimeout(resolve, 500))
+      })
+      if (!order) {
+        throw new Error(`O pedido ${orderId} não saiu de Pending em ${timeoutMs / 1000} s.`)
       }
+      return order
     },
 
     /** O vendedor avança o envio dele no pedido para a próxima etapa. */
@@ -124,6 +119,23 @@ export function createApi(gateway) {
         }
       }
     },
+  }
+}
+
+/**
+ * Chama `attempt` a cada `intervalMs` até ela devolver algo (≠ undefined) ou passar do `deadline`.
+ * Devolve o que ela devolveu, ou undefined se o prazo estourou.
+ */
+async function poll(deadline, intervalMs, attempt) {
+  for (;;) {
+    const result = await attempt()
+    if (result !== undefined) {
+      return result
+    }
+    if (Date.now() > deadline) {
+      return undefined
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs))
   }
 }
 

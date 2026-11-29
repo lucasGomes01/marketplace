@@ -1,6 +1,9 @@
 // Executor: aplica o plano do carregador pela API, conferindo antes de criar (idempotente).
 import { ApiError, tokenClaims } from './api.mjs'
-import { SHIPMENT_STATUSES } from './loader.mjs'
+import { CONFIRMED, REJECTED, SHIPMENT_STATUSES } from './loader.mjs'
+
+/** Papel do token de quem já é vendedor. */
+const SELLER_ROLE = 'Seller'
 
 /**
  * Aplica o plano e devolve o resumo { accounts, products, orders } com quantos foram criados e quantos já existiam
@@ -16,11 +19,17 @@ export async function applyPlan(api, plan, log = () => {}) {
   const sellers = new Map() // email → { token, id }
   const productIds = new Map() // sku → id
 
-  for (const seller of plan.sellers) {
-    const { token, created } = await ensureAccount(api, seller)
+  /** Conta da Loja ou do comprador: cria ou entra, conta no resumo e loga. Devolve o token. */
+  const account = async (kind, person, detail = async () => '') => {
+    const { token, created } = await ensureAccount(api, person)
     summary.accounts[created ? 'created' : 'existing']++
-    const sellerToken = await ensureSeller(api, token)
-    log(`Loja ${seller.name} (${seller.email}): ${created ? 'conta criada' : 'conta já existia'}`)
+    const extra = await detail(token)
+    log(`${kind} ${person.name} (${person.email}): ${created ? 'conta criada' : 'conta já existia'}${extra}`)
+    return token
+  }
+
+  for (const seller of plan.sellers) {
+    const sellerToken = await ensureSeller(api, await account('Loja', seller))
 
     const sellerId = tokenClaims(sellerToken).sub
     sellers.set(seller.email, { token: sellerToken, id: sellerId })
@@ -43,13 +52,12 @@ export async function applyPlan(api, plan, log = () => {}) {
   const buyers = new Map() // email → token
   const placedBefore = new Map() // email → pedidos já feitos que ainda não casaram com um pedido do plano
   for (const buyer of plan.buyers ?? []) {
-    const { token, created } = await ensureAccount(api, buyer)
-    summary.accounts[created ? 'created' : 'existing']++
+    const token = await account('Comprador', buyer, async (buyerToken) => {
+      const orders = await api.listOrders(buyerToken)
+      placedBefore.set(buyer.email, orders)
+      return orders.length > 0 ? `, já tem ${orders.length} pedido(s)` : ''
+    })
     buyers.set(buyer.email, token)
-    const orders = await api.listOrders(token)
-    placedBefore.set(buyer.email, orders)
-    log(`Comprador ${buyer.name} (${buyer.email}): ${created ? 'conta criada' : 'conta já existia'}` +
-      (orders.length > 0 ? `, já tem ${orders.length} pedido(s)` : ''))
   }
 
   // Cada pedido do plano casa com um já feito do mesmo comprador, no mesmo estado e com os mesmos itens.
@@ -100,7 +108,7 @@ export async function applyPlan(api, plan, log = () => {}) {
     }
   }
 
-  for (const order of all.filter((o) => o.status === 'Confirmed')) {
+  for (const order of all.filter((o) => o.status === CONFIRMED)) {
     const token = buyers.get(order.buyer)
     const losers = all.filter((o) => o.rejectedBy === order.id)
     const found = existing.get(order.id)
@@ -111,7 +119,7 @@ export async function applyPlan(api, plan, log = () => {}) {
       for (const loser of losers) {
         if (existing.has(loser.id)) {
           summary.orders.existing++
-          log(`  = ${loser.id} (${loser.buyer}): Rejected`)
+          log(`  = ${loser.id} (${loser.buyer}): ${REJECTED}`)
         } else {
           missing(loser, `o pedido ${order.id} já foi feito antes, então o recusado não tem como sair igual`)
         }
@@ -139,7 +147,7 @@ export async function applyPlan(api, plan, log = () => {}) {
     for (const loser of pending) {
       const rejected = await attempt(loser, () => finish(loser))
       if (rejected) {
-        log(`  + ${loser.id} (${loser.buyer}): Rejected — ${rejected.rejectionReason}`)
+        log(`  + ${loser.id} (${loser.buyer}): ${REJECTED} — ${rejected.rejectionReason}`)
       }
     }
   }
@@ -200,5 +208,5 @@ async function ensureAccount(api, account) {
 /** Ativa o vendedor só se o token ainda não tem o papel Seller. */
 async function ensureSeller(api, token) {
   const roles = [tokenClaims(token).role ?? []].flat()
-  return roles.includes('Seller') ? token : api.becomeSeller(token)
+  return roles.includes(SELLER_ROLE) ? token : api.becomeSeller(token)
 }

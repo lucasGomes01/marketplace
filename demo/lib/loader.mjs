@@ -15,10 +15,11 @@ export function buildPlan(catalog) {
     }
   }
 
-  const tree = catalog.departments ? indexTree(catalog.departments) : null
-  for (const product of catalog.products) {
-    if (tree) {
-      checkAgainstTree(product, tree, catalog.attributes ?? {})
+  const attributes = catalog.attributes ?? {}
+  if (catalog.departments) {
+    const tree = indexTree(catalog.departments)
+    for (const product of catalog.products) {
+      checkAgainstTree(product, tree, attributes)
     }
   }
 
@@ -28,7 +29,7 @@ export function buildPlan(catalog) {
     password: catalog.password,
     products: catalog.products
       .filter((product) => product.store === store.slug)
-      .map((product) => toProductPayload(product, catalog.attributes ?? {})),
+      .map((product) => toProductPayload(product, attributes)),
   }))
   const buyers = (catalog.buyers ?? []).map((buyer) => ({
     email: buyer.email,
@@ -40,6 +41,10 @@ export function buildPlan(catalog) {
 
 /** Etapas em que um envio pode parar (o seed avança até lá). */
 export const SHIPMENT_STATUSES = ['AwaitingPicking', 'Picked', 'Packed', 'Shipped', 'Delivered']
+
+/** Estados finais de pedido que o plano pede (os nomes do Orders). */
+export const CONFIRMED = 'Confirmed'
+export const REJECTED = 'Rejected'
 
 /**
  * Pedidos do arquivo → pedidos do plano: sku → produto e Loja (email do vendedor), estado final por envio.
@@ -65,7 +70,7 @@ function toOrders(catalog) {
 
     if (order.rejectedBy !== undefined) {
       checkRejected(order, byId.get(order.rejectedBy), source, bySku, fail)
-      return { id: order.id, buyer: order.buyer, status: 'Rejected', rejectedBy: order.rejectedBy, items, shipments: [] }
+      return { id: order.id, buyer: order.buyer, status: REJECTED, rejectedBy: order.rejectedBy, items, shipments: [] }
     }
 
     const stores = new Set(order.items.map(({ sku }) => bySku.get(sku).store))
@@ -84,7 +89,7 @@ function toOrders(catalog) {
       }
       return { seller: storeEmail.get(slug), status }
     })
-    return { id: order.id, buyer: order.buyer, status: 'Confirmed', items, shipments }
+    return { id: order.id, buyer: order.buyer, status: CONFIRMED, items, shipments }
   })
 }
 
@@ -149,25 +154,43 @@ function checkAgainstTree(product, tree, attributes) {
   }
 }
 
-/** O que há de errado com o valor para o tipo do Atributo (como o `AttributeSchema` da T-029 vai cobrar), ou null. */
-function valueProblem(attribute, value) {
-  const options = attribute.options ?? []
-  switch (attribute.type) {
-    case 'Number':
-      return Number.isFinite(value) ? null : 'espera um número'
-    case 'Boolean':
-      return typeof value === 'boolean' ? null : 'espera true/false'
-    case 'Text':
-      return typeof value === 'string' && value.trim() ? null : 'espera um texto'
-    case 'Option':
-      return options.includes(value) ? null : `espera uma das opções: ${options.join(' | ')}`
-    case 'Options':
-      return Array.isArray(value) && value.length > 0 && value.every((item) => options.includes(item))
+/**
+ * Por tipo de Atributo: `validate` diz o que há de errado com o valor (como o `AttributeSchema` da T-029 vai cobrar),
+ * ou null; `format` vira o texto da ficha livre de hoje.
+ */
+const ATTRIBUTE_TYPES = {
+  Number: {
+    validate: (value) => (Number.isFinite(value) ? null : 'espera um número'),
+    format: (value, attribute) => {
+      const number = String(value).replace('.', ',')
+      return attribute.unit ? `${number} ${attribute.unit}` : number
+    },
+  },
+  Boolean: {
+    validate: (value) => (typeof value === 'boolean' ? null : 'espera true/false'),
+    format: (value) => (value ? 'Sim' : 'Não'),
+  },
+  Text: {
+    validate: (value) => (typeof value === 'string' && value.trim() ? null : 'espera um texto'),
+    format: String,
+  },
+  Option: {
+    validate: (value, { options = [] }) =>
+      (options.includes(value) ? null : `espera uma das opções: ${options.join(' | ')}`),
+    format: String,
+  },
+  Options: {
+    validate: (value, { options = [] }) =>
+      (Array.isArray(value) && value.length > 0 && value.every((item) => options.includes(item))
         ? null
-        : `espera uma lista de opções entre: ${options.join(' | ')}`
-    default:
-      return `tem tipo desconhecido "${attribute.type}"`
-  }
+        : `espera uma lista de opções entre: ${options.join(' | ')}`),
+    format: (value) => value.join(', '),
+  },
+}
+
+function valueProblem(attribute, value) {
+  const type = ATTRIBUTE_TYPES[attribute.type]
+  return type ? type.validate(value, attribute) : `tem tipo desconhecido "${attribute.type}"`
 }
 
 /** Um produto do arquivo → corpo do `POST /api/products` de hoje. */
@@ -210,18 +233,7 @@ function toAttributes(product, attributes) {
 }
 
 function formatValue(attribute, value) {
-  switch (attribute.type) {
-    case 'Boolean':
-      return value ? 'Sim' : 'Não'
-    case 'Number': {
-      const number = String(value).replace('.', ',')
-      return attribute.unit ? `${number} ${attribute.unit}` : number
-    }
-    case 'Options':
-      return value.join(', ')
-    default:
-      return String(value)
-  }
+  return (ATTRIBUTE_TYPES[attribute.type]?.format ?? String)(value, attribute)
 }
 
 function compact(object) {

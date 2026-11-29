@@ -38,8 +38,10 @@ preço "de". Até a fase F (Loja com slug), o nome da conta do vendedor é o nom
 
 Pedidos: `orders[]` traz o comprador, os itens por sku e o estado final de cada envio por Loja. O recusado é
 determinístico: tem `rejectedBy` apontando o pedido que leva a última unidade; o seed põe o produto no carrinho do
-recusado, faz o outro pedido, espera `Confirmed` e só então finaliza o recusado. Sem `--reset`, comprador que já tem
-pedidos é pulado.
+recusado, faz o outro pedido, espera `Confirmed` e só então finaliza o recusado. Sem `--reset`, cada pedido do arquivo
+casa com um pedido já feito do comprador (mesmo estado e mesmos itens): só os que faltam são criados, e os envios já
+feitos avançam do estado em que estão até o do arquivo. Pedido que não dá para refazer (ex.: o recusado, quando o
+pedido que leva a última unidade já foi feito) sai com `!` no log e no resumo; aí só com `--reset`.
 
 ## `catalogo.json`
 
