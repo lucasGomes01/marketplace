@@ -26,3 +26,22 @@ Antes de qualquer tarefa, leia `.ai/README.md` e siga o protocolo de trabalho de
 
 ## Portas locais
 Gateway 5000 · Users 5001 · Catalog 5002 · Cart 5003 · Orders 5004 · Web 5173 · Kafka 9092 (localhost) · Kafka UI 8080 · Grafana 3000 · Prometheus 9090 · OTLP 4317/4318
+
+## Branches e PRs (release em andamento: `release/achado`)
+- O trabalho do mapa `.scratch/produto-real/` (fases A–I, tickets T-029 em diante) vai para a branch **`release/achado`**, não para a `main`.
+- Cada ticket: branch `feat/T-XXX-<slug>` criada a partir de `release/achado`; o PR usa **base `release/achado`** (`gh pr create --base release/achado`).
+- Só o dono abre o PR `release/achado` → `main`, quando a release estiver pronta.
+
+## Agent skills
+
+### Issue tracker
+
+Work is tracked as local markdown in `.ai/tasks/` (`BACKLOG.md` + `T-XXX-*.md`), not GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Triage:` line in the ticket file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context, kept in `.ai/`: glossary in `.ai/context/product.md`, ADRs in `.ai/decisions/`. See `docs/agents/domain.md`.

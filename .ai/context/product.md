@@ -4,6 +4,9 @@
 Marketplace multi-vendedor: vendedores cadastram produtos, compradores montam um carrinho com itens
 de vários vendedores e fecham um pedido. A plataforma intermedia a venda (e, no futuro, fica com uma comissão).
 
+**Marca: Achado** ("que achado!" = coisa boa por bom preço). É o nome que o usuário vê; "Marketplace" continua
+o nome técnico do repositório e dos serviços. Projeto de portfólio: sem registro de domínio nem de marca.
+
 > **Nicho: A DEFINIR.** Enquanto não for escolhido, o domínio é genérico ("produto").
 > Quando for definido, atualize este arquivo e registre a decisão em `decisions/`.
 
@@ -32,9 +35,24 @@ disputas · notificações · imagens de produto.
 | Termo | Significado |
 |---|---|
 | Seller / Vendedor | Conta com o perfil de vendedor ativo (papel `Seller` no token); dona de produtos |
+| Loja | A apresentação pública de um Seller: nome, descrição e logo, com página própria. Exatamente uma por Seller, nomeada ao ativar o perfil de vendedor |
+| Avaliação | Nota de 1 a 5 estrelas, com texto opcional, que um Buyer dá a um Product que comprou |
+| Reputação | Nota da Loja, calculada a partir das Avaliações dos produtos dela; não é avaliada à parte |
 | Buyer / Comprador | Toda conta (papel `Buyer` sempre presente); dona de carrinho e pedidos |
 | Product | Item à venda de um Seller. Preço em `Money` (decimal + moeda BRL) |
+| Departamento | Primeiro nível da árvore do catálogo (ex.: Celulares). Agrupa Categorias; não recebe Product |
+| Categoria | Folha da árvore (ex.: Celulares › Smartphones). Todo Product está em exatamente uma; ela define a Ficha técnica |
+| Atributo | Característica que uma Categoria pede ao anunciar (ex.: Memória RAM), com tipo e, se for lista, opções. Uma Categoria herda os atributos do seu Departamento |
+| Ficha técnica | Valores dos Atributos de um Product. O que a Categoria não cobre fica em "Outras especificações", texto livre |
+| Faceta | Atributo usado como filtro da busca, mostrado com a contagem de produtos de cada opção |
 | Cart | Carrinho de um Buyer. Um carrinho ativo por Buyer |
 | Checkout | Ação de transformar o carrinho em pedido |
+| Endereço | Endereço salvo de um Buyer (destinatário, CEP, rua, número, complemento, bairro, cidade, UF). Um Buyer tem vários; um é o padrão. Fica Verificado, Não verificado (o CEP ainda não pôde ser conferido) ou Com pendência (o CEP não existe ou não bate com cidade/UF): um Endereço com pendência não pode ser usado em checkout novo |
+| Notificação | Aviso dentro do site para uma conta, com link para o que precisa de atenção (ex.: Endereço com pendência); lida ou não lida |
+| Endereço de entrega | Cópia do Endereço escolhido no Checkout, guardada no Order. Editar ou apagar o Endereço depois não muda o pedido |
+| Frete | Valor e prazo de entrega de um Shipment, definidos no Checkout pela Região de frete do CEP de destino; grátis quando o subtotal daquele Seller atinge o mínimo |
+| Região de frete | Faixa de CEPs de destino (pelo 1º dígito) com um valor e um prazo de Frete |
 | Order | Pedido; guarda **snapshot** de nome e preço dos itens no momento do checkout |
-| OrderStatus | `Pending` → `Confirmed` \| `Rejected` (pós-MVP: `Paid`, `Shipped`, `Delivered`, `Cancelled`) |
+| OrderStatus | `Pending` → `AwaitingPayment` → `Confirmed`; `Pending` → `Rejected` (faltou estoque); `AwaitingPayment` → `Cancelled` (pagamento não feito no prazo). A entrega anda por Shipment, não pelo pedido |
+| Pagamento | A cobrança do total de um Order (itens + Fretes), uma só mesmo com vários Sellers. Tem prazo: vencido sem aprovação, o pedido é cancelado e o estoque volta |
+| Tentativa de pagamento | Cada vez que o Buyer clica em "Pagar". Pode ser aprovada ou recusada; uma recusa não cancela o pedido, só permite tentar de novo dentro do prazo |

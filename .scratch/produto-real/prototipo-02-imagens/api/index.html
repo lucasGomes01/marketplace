@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PROTÓTIPO 02 — upload direto</title>
+<style>body{font:15px system-ui;max-width:860px;margin:2rem auto;padding:0 1rem}pre{background:#f3f3f3;padding:.8rem;white-space:pre-wrap}img{border:1px solid #ccc;margin-right:1rem}</style>
+<h1>PROTÓTIPO descartável — upload pré-assinado → SeaweedFS → imgproxy</h1>
+<p><button id="sample">Enviar foto de teste (com GPS no EXIF)</button> ou <input type="file" id="file" accept="image/jpeg,image/png,image/webp"></p>
+<h3>Preparo do bucket</h3><pre id="setup"></pre>
+<h3>Passos</h3><pre id="out"></pre>
+<div id="imgs"></div>
+<script>
+const out = document.getElementById('out'), say = s => out.textContent += s + '\n';
+fetch('/setup-log').then(r => r.json()).then(l => setup.textContent = l.join('\n'));
+async function send(blob) {
+  out.textContent = ''; imgs.innerHTML = '';
+  const t = await fetch('/uploads', {method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({contentType: blob.type, size: blob.size})});
+  if (!t.ok) return say('API recusou: ' + await t.text());
+  const {key, uploadUrl} = await t.json();
+  say('URL pré-assinada: ' + uploadUrl);
+  const put = await fetch(uploadUrl, {method:'PUT', headers:{'content-type': blob.type}, body: blob})
+    .catch(e => ({ok:false, status:'erro de rede/CORS: ' + e}));
+  say('PUT direto do navegador no storage → ' + put.status);
+  if (!put.ok) return;
+  const c = await fetch('/uploads/confirm', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({key})});
+  const j = await c.json(); (j.steps||[]).forEach(say); if (j.erro) return say(j.erro);
+  say('URL assinada do imgproxy: ' + j.imageUrl);
+  imgs.innerHTML = `<img src="${j.imageUrl}"><img src="${j.unsignedUrl}" alt="sem assinatura (deve quebrar)">`;
+}
+sample.onclick = async () => send(await (await fetch('/sample.jpg')).blob());
+file.onchange = () => file.files[0] && send(file.files[0]);
+</script>

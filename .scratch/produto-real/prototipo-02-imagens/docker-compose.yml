@@ -1,0 +1,38 @@
+# PROTÓTIPO descartável do ticket 02 (imagens). Não faz parte do compose do projeto.
+# Subir:  docker compose -p proto-imagens up -d     Derrubar: docker compose -p proto-imagens down -v
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0
+    ports: ["8333:8333", "9333:9333", "8888:8888"]
+    volumes: ["./s3.json:/etc/seaweedfs/s3.json:ro"]
+
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:latest
+    ports: ["8088:8080"]
+    environment:
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: http://seaweedfs:8333
+      IMGPROXY_S3_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: proto
+      AWS_SECRET_ACCESS_KEY: proto-secret-wipe-me
+      IMGPROXY_KEY: 943b421c9eb07c830af81030552c86009268de4e532ba2ee2eab8247c6da0881
+      IMGPROXY_SALT: 520f986b998545b4785e0defbc4f3c1203f22de2374a3d53cb7a7fe9fea309c5
+      IMGPROXY_STRIP_METADATA: "true"
+      IMGPROXY_MAX_SRC_RESOLUTION: "40"
+    depends_on: [seaweedfs]
+
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /app
+    command: dotnet run app.cs --urls http://0.0.0.0:5099
+    ports: ["5099:5099"]
+    volumes: ["./api:/app", "nuget:/root/.nuget/packages"]
+    environment:
+      Storage__ServiceUrl: http://seaweedfs:8333   # nome interno do Docker
+      Storage__PublicUrl: http://localhost:8333    # o que o navegador enxerga
+      Storage__Bucket: products
+      Imgproxy__PublicUrl: http://localhost:8088
+    depends_on: [seaweedfs]
+volumes:
+  nuget:

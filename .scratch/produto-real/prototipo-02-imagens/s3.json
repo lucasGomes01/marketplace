@@ -1,0 +1,2 @@
+{ "identities": [ { "name": "proto", "credentials": [ { "accessKey": "proto", "secretKey": "proto-secret-wipe-me" } ],
+    "actions": ["Admin", "Read", "Write", "List", "Tagging"] } ] }
