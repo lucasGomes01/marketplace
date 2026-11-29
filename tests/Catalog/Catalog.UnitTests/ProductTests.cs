@@ -218,6 +218,7 @@ public class ProductTests
     [Theory]
     [InlineData("ftp://cdn.example.com/a.png")]
     [InlineData("imagens/a.png")]
+    [InlineData("/")]
     [InlineData("//cdn.example.com/a.png")]
     [InlineData("/\\cdn.example.com/a.png")]
     [InlineData("javascript:alert(1)")]
