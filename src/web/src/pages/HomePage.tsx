@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { productsApi, type Page, type Product, type ProductCondition, type ProductFilter, type ProductSort } from '../api/products'
 import { useAuth } from '../auth/context'
 import { CATEGORIES, CONDITIONS, categoryLabel } from '../catalog/categories'
-import { Icon } from '../components/Icon'
+import { BoxIcon, ChevronRightIcon, FunnelIcon, SearchIcon } from 'lucide-react'
 import { ProductCard } from '../components/ProductCard'
 import { parsePrice } from '../utils/money'
 
@@ -133,7 +133,7 @@ export function HomePage() {
       ) : (
         <nav className="breadcrumb" aria-label="Você está em">
           <Link to="/">Início</Link>
-          <Icon name="chevronRight" size={14} />
+          <ChevronRightIcon size={14} />
           <span aria-current="page">{title}</span>
         </nav>
       )}
@@ -206,7 +206,7 @@ function Filters({
   return (
     <aside className={`filters${open ? ' filters--open' : ''}`} aria-label="Filtros">
       <button type="button" className="button button--ghost filters__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="filter" size={18} /> Filtros
+        <FunnelIcon size={18} /> Filtros
       </button>
 
       <div className="filters__body">
@@ -333,7 +333,7 @@ function Catalog({
   if (totalCount === 0) {
     return filtered ? (
       <div className="empty-state">
-        <Icon name="search" size={32} />
+        <SearchIcon size={32} />
         <p>Nenhum produto encontrado com esses filtros.</p>
         <Link to="/" className="button button--ghost">
           Ver todos os produtos
@@ -341,7 +341,7 @@ function Catalog({
       </div>
     ) : (
       <div className="empty-state">
-        <Icon name="box" size={32} />
+        <BoxIcon size={32} />
         <p>Nenhum produto à venda ainda.</p>
         <Link to="/vender/novo" className="button button--primary">
           Anunciar um produto
