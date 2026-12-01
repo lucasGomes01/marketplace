@@ -2,6 +2,12 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031c Ícones lucide
+- Web: os 17 ícones feitos à mão (`Icon.tsx`, removido) viraram `lucide-react` 1.85, traço padrão e tamanho em cada uso.
+- Ícones decorativos ficam fora do leitor de tela (`aria-hidden` do lucide); o link da conta no cabeçalho ganhou nome acessível.
+- Testes em `Icons.test.tsx` (nomes dos botões só de ícone, nenhum `svg` visível ao leitor de tela).
+- Pendente: ícones sol/lua no botão de tema quando a T-031a entrar na branch de integração.
+
 ## 2026-10-20 — T-028 Vitrine profissional
 - Catalog: produto ganha categoria, marca, SKU, condição, fotos (URL), preço "de", peso/dimensões, garantia, frete grátis e ficha técnica (migration `ProductListingDetails`). `GET /products` com busca, filtros e ordenação.
 - Web: cabeçalho com busca + barra de categorias + rodapé; vitrine com banner, categorias, filtros e ordenação; página do produto com galeria, ficha técnica e relacionados; anúncio em 5 seções com pré-visualização.

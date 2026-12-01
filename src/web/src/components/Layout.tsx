@@ -3,8 +3,8 @@ import { isSeller } from '../api/users'
 import { useAuth } from '../auth/context'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
+import { ShoppingCartIcon, UserIcon } from 'lucide-react'
 import { ThemeToggle } from '../theme/ThemeToggle'
-import { Icon } from './Icon'
 import { SearchBar } from './SearchBar'
 
 /** Categorias com atalho na barra abaixo do cabeçalho (as demais ficam nos filtros da vitrine). */
@@ -59,15 +59,21 @@ export function Layout() {
                   <NavLink to="/pedidos" className="site-nav__link">
                     Pedidos
                   </NavLink>
-                  <NavLink to="/minha-conta" className="site-nav__user" title={state.user.name}>
-                    <Icon name="user" size={18} />
+                  {/* No celular só o ícone aparece: o aria-label garante o nome; o nome da pessoa vai junto. */}
+                  <NavLink
+                    to="/minha-conta"
+                    className="site-nav__user"
+                    title={state.user.name}
+                    aria-label={`Minha conta (${state.user.name})`}
+                  >
+                    <UserIcon size={18} />
                     <span className="site-nav__user-name">{state.user.name}</span>
                   </NavLink>
                   <button type="button" className="button button--ghost button--small" onClick={handleLogout}>
                     Sair
                   </button>
                   <NavLink to="/carrinho" className="site-nav__cart" aria-label={`Carrinho (${count})`}>
-                    <Icon name="cart" size={22} />
+                    <ShoppingCartIcon size={22} />
                     <span className="site-nav__cart-label">Carrinho</span>
                     <span className="site-nav__cart-count" aria-hidden="true">
                       {count}

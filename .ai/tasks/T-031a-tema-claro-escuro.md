@@ -52,4 +52,5 @@ visita, lembra a escolha e não pisca ao carregar. Ao final, todas as telas já 
   - `tokens.test.ts` lê o CSS com `fs` (o Vitest esvazia imports `.css`, até com `?raw`).
   - E2E `e2e/tests/tema.spec.ts`: não depende do backend (só o cabeçalho), roda com o `vite preview` do config mesmo
     sem o compose. Confere o tema no `readystatechange` "interactive", antes do módulo do app rodar.
-  - Dependências novas: nenhuma nesta fatia.
+  - Dependências novas: nenhuma nesta fatia. Como a T-031c (lucide) entrou antes do merge, o botão já usa
+    `SunIcon`/`MoonIcon` do `lucide-react` em vez do SVG à mão.
