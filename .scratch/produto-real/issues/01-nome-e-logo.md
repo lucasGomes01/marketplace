@@ -26,5 +26,14 @@ Resolvido em 2026-11-28 (grilling com o dono).
 - **Quem desenha**: o agente, à mão em SVG, na fase B — quatro versões: fundo claro, fundo escuro, uma cor só e
   ícone reduzido. O dono aprova vendo o resultado renderizado.
 - **Alcance do nome: só a marca.** "Achado" aparece onde o usuário vê (site, títulos de página, e-mails, prints do
-  README, imagem de compartilhamento). "Marketplace" continua o nome de engenharia: repositório, namespaces .NET,
+  README; sem imagem de compartilhamento, ver fase B abaixo). "Marketplace" continua o nome de engenharia: repositório, namespaces .NET,
   containers `marketplace-*`, painel do Grafana, serviços. O README apresenta "Achado, um marketplace feito com…".
+
+## Fase B (grilling de 2026-12-01)
+Detalhamento da fase B do mapa com o dono; virou **T-031** (T-031a fundação + T-031b marca).
+
+- **Sem imagem de compartilhamento** (1200×630, `og:*`): o projeto não é publicado, então nenhum link chega ao
+  WhatsApp/LinkedIn. Capa do README, se precisar, vem na fase I com os prints.
+- Palavra "achado" do logo: Inter SemiBold convertida em contornos por script de uso único (`opentype.js` via `npx`);
+  o símbolo continua desenhado à mão. Aprovação numa página de prévia (4 versões em 16/32/180 px) antes de aplicar.
+- Kit: favicon SVG + `.ico`, ícone de iPhone 180 px e `manifest` (192/512), PNGs gerados por script com o Playwright.

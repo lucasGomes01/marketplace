@@ -98,6 +98,9 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | todo |
 | T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028 | todo |
 | T-029b | **Telas:** menu de categorias da API, filtros com contagem na URL, ficha agrupada, campos do anúncio pelo esquema da Categoria | Web | T-029 | todo |
+| T-031 | **Identidade "Achado" e sistema visual (fase B):** logo, tokens claro/escuro com contraste AA, Inter, lucide, botão de tema; telas mudam só pelos tokens | Web | T-028 | todo |
+| T-031a | ↳ Fundação: tokens dos dois temas + teste de contraste, Inter, `lucide-react`, botão/campo/foco únicos, tema Claro/Escuro sem piscar | Web | T-028 | todo |
+| T-031b | ↳ Marca: logo em 4 versões aprovado numa prévia, favicon/ícone 180/manifest, "Marketplace" → "Achado" no que o usuário vê | Web | T-028 | todo |
 
 ## Ideias (pós-MVP)
 | ID | Ideia | Status |

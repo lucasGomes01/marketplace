@@ -162,6 +162,11 @@ Rascunhos em [`logos.html`](logos.html) (abrir no navegador). Três direções:
 - [Dados de demonstração](issues/06-dados-de-demo.md): sem banco separado para a carga, e sim `seed-demo --reset`
   (derruba os 4 bancos e semeia); semente em Node pela API; fotos WebP no repositório com créditos; construída já, a
   partir de `demo/catalogo.json` no formato de C/D (só o carregador muda depois). Virou T-030.
+- [Fase B, identidade e sistema visual](issues/01-nome-e-logo.md#fase-b-grilling-de-2026-12-01): só a fundação
+  (as telas mudam pela troca de tokens; layout e cabeçalho novos ficam para a I). Tokens semânticos claro/escuro com
+  teste de contraste AA; cores, cantos, sombras e fonte migram já, espaçamentos na I. Inter (`@fontsource-variable`),
+  `lucide-react`, botão/campo/foco únicos; tema Claro/Escuro, claro na 1ª visita, no `localStorage`. Logo: símbolo à
+  mão + palavra em contornos, aprovado numa prévia; kit sem imagem de compartilhamento. Virou T-031 (a fundação, b marca).
 
 ## Fog — fases propostas (ordem sugerida)
 
@@ -170,7 +175,7 @@ Cada fase entrega backend **e** tela, como o resto do backlog.
 | Fase | Entrega | Depende |
 |---|---|---|
 | A | **Dados de demo** (`seed-demo --reset`, lojas, fotos licenciadas) → **T-030** | `06` ✅ |
-| B | **Identidade e sistema visual** (logo "achado" em 4 versões, tokens, Inter, lucide, tema claro/escuro com botão) | `01` ✅ |
+| B | **Identidade e sistema visual** (logo "achado" em 4 versões, tokens, Inter, lucide, tema claro/escuro com botão) → **T-031** | `01` ✅ |
 | C | **Imagens** (SeaweedFS + imgproxy + upload pré-assinado + `ProductImages`) + status *Rascunho* do produto | `02` ✅ |
 | D | **Categorias em árvore + especificações dinâmicas + filtros com contagem** → **T-029** / **T-029b** | `03` ✅ |
 | E | **Anúncio em etapas + Meus anúncios** (editar, pausar, repor; o *Rascunho* nasce na fase C) | C, D |
