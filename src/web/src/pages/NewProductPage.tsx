@@ -8,7 +8,7 @@ import { useAuth } from '../auth/context'
 import { CATEGORIES, CONDITIONS } from '../catalog/categories'
 import { BecomeSellerCallout } from '../components/BecomeSellerCallout'
 import { FormField, TextAreaField } from '../components/FormField'
-import { Icon } from '../components/Icon'
+import { ImageIcon, PlusIcon, XIcon } from 'lucide-react'
 import { ProductCard } from '../components/ProductCard'
 import { parsePrice } from '../utils/money'
 
@@ -268,7 +268,7 @@ export function NewProductPage() {
               {imageUrls.map((url, index) => (
                 <li key={index} className="image-inputs__row">
                   <div className="image-inputs__thumb" aria-hidden="true">
-                    {isHttpUrl(url.trim()) ? <img src={url.trim()} alt="" /> : <Icon name="image" size={22} />}
+                    {isHttpUrl(url.trim()) ? <img src={url.trim()} alt="" /> : <ImageIcon size={22} />}
                   </div>
                   <input
                     className="field__input"
@@ -287,7 +287,7 @@ export function NewProductPage() {
                       aria-label={`Remover foto ${index + 1}`}
                       onClick={() => setImageUrls(imageUrls.filter((_, i) => i !== index))}
                     >
-                      <Icon name="close" size={18} />
+                      <XIcon size={18} />
                     </button>
                   ) : null}
                 </li>
@@ -296,7 +296,7 @@ export function NewProductPage() {
             {fieldErrors.imageUrls ? <p className="field__error">{fieldErrors.imageUrls}</p> : null}
             {imageUrls.length < MAX_IMAGES ? (
               <button type="button" className="button button--ghost button--small" onClick={() => setImageUrls([...imageUrls, ''])}>
-                <Icon name="plus" size={16} /> Adicionar foto
+                <PlusIcon size={16} /> Adicionar foto
               </button>
             ) : null}
           </FormSection>
@@ -345,7 +345,7 @@ export function NewProductPage() {
                         aria-label={`Remover característica ${index + 1}`}
                         onClick={() => setAttributes(attributes.filter((a) => a.key !== attribute.key))}
                       >
-                        <Icon name="close" size={18} />
+                        <XIcon size={18} />
                       </button>
                     </li>
                   ))}
@@ -358,7 +358,7 @@ export function NewProductPage() {
                   className="button button--ghost button--small attribute-inputs__add"
                   onClick={() => setAttributes([...attributes, { key: nextKey++, name: '', value: '' }])}
                 >
-                  <Icon name="plus" size={16} /> Adicionar característica
+                  <PlusIcon size={16} /> Adicionar característica
                 </button>
               ) : null}
             </div>
