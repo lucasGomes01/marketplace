@@ -104,7 +104,7 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-031c | ↳ Ícones `lucide-react` no lugar dos feitos à mão, com nomes acessíveis | Web | T-028 | done |
 | T-031d | ↳ Um botão primário, um secundário, um campo e foco visível em todas as telas | Web | T-031a | todo |
 | T-031e | ↳ Logo: símbolo à mão + palavra em contornos, 4 versões, página de prévia aprovada pelo dono | Web | T-028 | done |
-| T-031f | ↳ Marca no site: logo no cabeçalho por tema, favicon/ícone 180/manifest, "Marketplace" → "Achado" no que o usuário vê | Web | T-031a, T-031e | todo |
+| T-031f | ↳ Marca no site: logo no cabeçalho por tema, favicon/ícone 180/manifest, "Marketplace" → "Achado" no que o usuário vê | Web | T-031a, T-031e | done |
 
 ## Ideias (pós-MVP)
 | ID | Ideia | Status |

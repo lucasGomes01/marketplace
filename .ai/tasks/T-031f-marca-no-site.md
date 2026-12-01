@@ -49,3 +49,4 @@ nenhum "Marketplace" em lugar nenhum da tela.
   `src/brand/kit.test.ts` (arquivos do kit) e "a aba do navegador se chama Achado" em `e2e/tests/tema.spec.ts`.
 - Engenharia continua "Marketplace" (repositório, pacotes, containers, Grafana); só o texto visível mudou. As regras
   `.brand__dot` saíram do CSS (o texto deu lugar ao logo); entrou só o tamanho do `.brand__logo`.
+- 2026-12-01: o agente aceitou, com a aprovação delegada pelo dono, o logo de fundo escuro fixo no cabeçalho (faixa grafite nos dois temas); o do rodapé segue o tema.

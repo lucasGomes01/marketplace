@@ -2,6 +2,14 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031f Marca no site
+- Web: `brand/Logo.tsx` põe o logo da T-031e no cabeçalho (versão de fundo escuro fixa: a faixa é grafite nos dois
+  temas) e no rodapé (segue o tema); "Marketplace" → "Achado" em todo texto visível.
+- Kit em `public/`: `favicon.svg`/`.ico`, `apple-touch-icon.png` (180), ícones 192/512, `manifest.webmanifest`,
+  `theme-color` `#1b1f24`; gerador `scripts/gerar-icones.mjs` (Chromium do Playwright do `e2e/`).
+- Testes: `marca.test.tsx`, `kit.test.ts` e E2E "a aba do navegador se chama Achado". Logo fixo no cabeçalho aceito
+  pelo agente com aprovação delegada pelo dono.
+
 ## 2026-12-01 — T-031a Tema claro/escuro
 - Web: tokens semânticos do Achado em `src/index.css`, claro em `:root` e escuro sob `:root[data-theme='dark']` (petróleo `#4FB8C9`); nenhuma cor literal fora deles, contraste AA testado em `tokens.test.ts`.
 - Script no `<head>` aplica o tema gravado antes da primeira pintura; `ThemeToggle` no cabeçalho (sol/lua do lucide, `aria-pressed`). Primeira visita sempre clara.
