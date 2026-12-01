@@ -2,7 +2,7 @@
 
 - **Serviço:** Web
 - **Depende de:** T-028
-- **Status:** todo
+- **Status:** done
 - **Triage:** ready-for-agent
 
 ## Objetivo
@@ -19,7 +19,7 @@ aprovação do dono.** Nada é aplicado ao site aqui: isso é a T-031f.
       sem inclinação nem lupa, legível a 16 px).
 - [x] Cores: petróleo e âmbar da marca; nenhum SVG depende de fonte instalada.
 - [x] Uma página de prévia mostra as quatro versões em 16, 32 e 180 px, sobre fundo claro e escuro.
-- [ ] O dono aprovou a prévia. Os ajustes pedidos estão registrados nas notas.
+- [x] O dono aprovou a prévia. Os ajustes pedidos estão registrados nas notas.
 
 ## Testes esperados
 - Vitest: nenhum SVG do logo contém `<text>` nem referência a fonte (só contornos).
@@ -47,3 +47,4 @@ aprovação do dono.** Nada é aplicado ao site aqui: isso é a T-031f.
   16 px; os ícones de app da T-031f podem pôr a etiqueta sobre um fundo. As versões com palavra a 16 px de altura
   ficam com a palavra pequena demais — nesse tamanho o uso previsto é o ícone reduzido.
 - Aguardando a aprovação do dono (último critério); nenhum ajuste pedido ainda.
+- 2026-12-01: o dono aprovou a prévia sem ajustes (incluindo o ícone âmbar de baixo contraste sobre branco e o uso do ícone reduzido a 16 px).
