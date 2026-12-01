@@ -30,7 +30,7 @@ Resolvido em 2026-11-28 (grilling com o dono).
   containers `marketplace-*`, painel do Grafana, serviços. O README apresenta "Achado, um marketplace feito com…".
 
 ## Fase B (grilling de 2026-12-01)
-Detalhamento da fase B do mapa com o dono; virou **T-031** (T-031a fundação + T-031b marca).
+Detalhamento da fase B do mapa com o dono; virou **T-031** (fatias T-031a–f no BACKLOG).
 
 - **Sem imagem de compartilhamento** (1200×630, `og:*`): o projeto não é publicado, então nenhum link chega ao
   WhatsApp/LinkedIn. Capa do README, se precisar, vem na fase I com os prints.

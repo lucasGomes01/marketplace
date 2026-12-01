@@ -11,9 +11,7 @@ Fase B do mapa `.scratch/produto-real/map.md`: dar ao site a marca **Achado** e 
 Só a fundação: as telas atuais mudam **pela troca dos tokens**, sem layout novo. Decisões em
 `.scratch/produto-real/issues/01-nome-e-logo.md` (seções "Answer" e "Fase B").
 
-Dividida em duas partes independentes, cada uma um PR com base `release/achado`:
-- **T-031a — fundação:** tokens dos dois temas + teste de contraste, Inter, lucide, botão/campo/foco únicos, botão de tema.
-- **T-031b — marca:** logo (símbolo à mão + palavra em contornos) aprovado numa prévia, kit de ícones, "Marketplace" → "Achado".
+Dividida em T-031a–f (fatias verticais, uma por PR com base `release/achado`; ver `BACKLOG.md` para as dependências).
 
 ## Problema (do ponto de vista de quem usa)
 Quem abre o site vê um produto sem nome ("Marketplace"), com azul genérico, fonte do sistema e ícones desenhados à mão

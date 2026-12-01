@@ -166,7 +166,7 @@ Rascunhos em [`logos.html`](logos.html) (abrir no navegador). Três direções:
   (as telas mudam pela troca de tokens; layout e cabeçalho novos ficam para a I). Tokens semânticos claro/escuro com
   teste de contraste AA; cores, cantos, sombras e fonte migram já, espaçamentos na I. Inter (`@fontsource-variable`),
   `lucide-react`, botão/campo/foco únicos; tema Claro/Escuro, claro na 1ª visita, no `localStorage`. Logo: símbolo à
-  mão + palavra em contornos, aprovado numa prévia; kit sem imagem de compartilhamento. Virou T-031 (a fundação, b marca).
+  mão + palavra em contornos, aprovado numa prévia; kit sem imagem de compartilhamento. Virou T-031 (fatias a–f).
 
 ## Fog — fases propostas (ordem sugerida)
 
