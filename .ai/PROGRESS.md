@@ -2,6 +2,11 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031e Logo do Achado
+- Web: símbolo (etiqueta com lupa) à mão e palavra "achado" em contornos (`scripts/gerar-logo.mjs`, opentype.js via npx), em `src/web/src/brand/`.
+- Quatro versões (claro, escuro, uma cor, ícone reduzido) e a prévia estática `previa.html`; teste garante que nenhum SVG usa `<text>` nem fonte.
+- Dono aprovou a prévia sem ajustes. Aplicação no site fica na T-031f.
+
 ## 2026-12-01 — T-031c Ícones lucide
 - Web: os 17 ícones feitos à mão (`Icon.tsx`, removido) viraram `lucide-react` 1.85, traço padrão e tamanho em cada uso.
 - Ícones decorativos ficam fora do leitor de tela (`aria-hidden` do lucide); o link da conta no cabeçalho ganhou nome acessível.
