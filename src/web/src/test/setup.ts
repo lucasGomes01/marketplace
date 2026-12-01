@@ -27,6 +27,8 @@ afterEach(() => {
   resetFakeOrders()
   Object.assign(orderPolling, testPolling)
   localStorage.clear()
+  // Cada teste é uma visita nova: sem tema aplicado na raiz.
+  delete document.documentElement.dataset.theme
 })
 
 afterAll(() => server.close())

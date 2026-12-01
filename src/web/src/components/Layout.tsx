@@ -4,6 +4,7 @@ import { useAuth } from '../auth/context'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
 import { ShoppingCartIcon, UserIcon } from 'lucide-react'
+import { ThemeToggle } from '../theme/ThemeToggle'
 import { SearchBar } from './SearchBar'
 
 /** Categorias com atalho na barra abaixo do cabeçalho (as demais ficam nos filtros da vitrine). */
@@ -90,6 +91,8 @@ export function Layout() {
                 </>
               ) : null}
             </nav>
+
+            <ThemeToggle />
           </div>
         </div>
 
