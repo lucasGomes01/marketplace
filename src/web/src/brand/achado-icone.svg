@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Achado">
+<title>Achado</title>
+<!-- Ícone reduzido, desenhado à mão numa grade de 16 px: só a etiqueta, deitada, com o furo vazado.
+     Bordas retas em pixel inteiro para não borrar a 16 px. -->
+<path fill="#F5A524" fill-rule="evenodd" d="M5 3H14a1.5 1.5 0 0 1 1.5 1.5V11.5a1.5 1.5 0 0 1-1.5 1.5H5L0.6 8.6Q0.2 8 0.6 7.4Z M4 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z"/>
+</svg>
