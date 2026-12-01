@@ -31,7 +31,12 @@ const tables = {
     ['brand', /at most (\d+)/i, (m) => `A marca pode ter no máximo ${m[1]} caracteres.`],
     ['sku', /at most (\d+)/i, (m) => `O código pode ter no máximo ${m[1]} caracteres.`],
     ['imageUrls', /at most (\d+)/i, (m) => `Use no máximo ${m[1]} fotos.`],
-    ['imageUrls', /./, 'Use endereços completos de imagem, começando com https://.'],
+    // A API também aceita caminho do próprio site (fotos de demo), mas no formulário só dá para digitar endereço completo.
+    [
+      'imageUrls',
+      /./,
+      'Endereço de foto inválido: use o endereço completo da imagem, começando com https://, com até 500 caracteres.',
+    ],
     ['originalPrice', /greater than the price/i, 'O preço original precisa ser maior que o preço de venda.'],
     ['originalPrice', /2 decimal/i, 'Use no máximo 2 casas decimais.'],
     ['weightGrams', /between (\d+) and (\d+)/i, (m) => `O peso deve ficar entre ${m[1]} e ${m[2]} g.`],

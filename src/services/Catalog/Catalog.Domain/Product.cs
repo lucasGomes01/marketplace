@@ -167,17 +167,25 @@ public sealed class Product
         }
         foreach (var url in list)
         {
-            // Só a referência da imagem (http/https); o arquivo mora fora do Catalog.
-            var valid = url.Length <= ImageUrlMaxLength
-                && Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+            // Só a referência da imagem (http/https, ou um caminho do próprio site, como as fotos de demo da pasta
+            // pública do web); o arquivo mora fora do Catalog.
+            var valid = url.Length <= ImageUrlMaxLength && (IsHttpUrl(url) || IsSitePath(url));
             if (!valid)
             {
-                throw new DomainException("Image URLs must be absolute http(s) addresses.", "imageUrls");
+                throw new DomainException("Image URLs must be absolute http(s) addresses or paths on the site.", "imageUrls");
             }
         }
         return list;
     }
+
+    private static bool IsHttpUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
+    /// <summary>"/pasta/arquivo" no mesmo site; "//host" e "/\host" apontariam para outro host.</summary>
+    private static bool IsSitePath(string url) =>
+        url.StartsWith('/') && url.Length > 1 && url[1] is not ('/' or '\\')
+        && Uri.IsWellFormedUriString(url, UriKind.Relative);
 
     private static decimal? NormalizeOriginalPrice(decimal? originalPrice, Money price)
     {

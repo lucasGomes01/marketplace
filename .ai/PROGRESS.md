@@ -2,6 +2,40 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-11-29 — T-030 revisão da fase A (T-030 e T-030d done)
+- 5 fotos do Pexels aprovadas baixadas pelo CDN (113/113, 12,5 MB); seed retoma pedido a pedido (casa por itens, avança
+  envios a meio caminho, `!` para o que não dá para refazer); limpezas no loader/api/seeder; Catalog pina "/" recusado
+  em `imageUrls`. Testes: demo 30 unit + 9 integração, Catalog unit 100, web 97 + lint + build verdes.
+
+## 2026-11-29 — T-030d Fotos licenciadas e créditos (doing: falta foto de 4 produtos)
+- 108 das 113 fotos aprovadas (Unsplash) em `src/web/public/demo/fotos/`: WebP ≤1200 px pelo imgproxy local (q:92),
+  11,9 MB; `demo/creditos.json` (autor, fonte, link, licença) e `photos[]` no `catalogo.json`.
+- Os 5 links do Pexels aprovados deram 404: 4 produtos da Casa Bela sem foto (lista `AWAITING_PHOTO` no teste); pedir
+  ao dono outro link/foto. Catalog passa a aceitar caminho do próprio site em `imageUrls` (`/demo/fotos/...`).
+- Testes: 30 unitários do demo (4 de integridade das fotos) e 8 de integração (toda foto abre pelo web com
+  `image/webp`; precisa do `npm run dev` no ar); Catalog unit 99 e integração 24 verdes.
+
+## 2026-11-29 — T-030c Catálogo completo de demo
+- `demo/catalogo.json`: 6 Lojas, 79 produtos reais em 9 Departamentos (todo atalho do menu com produtos), 2 esgotados (3 depois dos pedidos),
+  frete grátis e preço "de" em ~metade. Árvore Departamento › Categoria (15) com Atributos tipados, opções e
+  obrigatórios fechada no arquivo, no formato da semente da T-029 (ver notas do ticket).
+- O carregador recusa Categoria fora do Departamento, Atributo de fora, tipo errado, opção inexistente e obrigatório ausente.
+- Testes: 26 unitários verdes (com os da T-030b); 1 de integração novo (contagens pelo gateway), ainda não rodado contra o compose.
+
+## 2026-11-29 — T-030b Compradores, pedidos e envios de demo
+- `catalogo.json` ganha 3 compradores e 6 pedidos (`orders[]` por sku, estado final por Loja; recusado com `rejectedBy`);
+  o seed faz carrinho → checkout → espera, avança cada envio até o estado e confirma "Recebi"; comprador com pedidos é pulado.
+- Envio em cada etapa, 3 pedidos com 2 Lojas, Rejected determinístico (Cafeteira com 1 unidade, que termina esgotada).
+- Testes: 17 unitários e 6 de integração (pedidos por comprador, envios por Loja, motivo, segunda rodada sem pedido novo).
+- Alerta: rodar a integração pelo Git Bash (no PowerShell `bash` pode ser o do WSL, sem `node`). Stack ficou semeada.
+
+## 2026-11-29 — T-030a `seed-demo` de ponta a ponta (bala traçadora)
+- `demo/seed-demo.sh [--reset]`: o reset para os apps e o gateway, derruba os 4 bancos e sobe de novo; a semente
+  (`seed.mjs`, Node sem dependências) cria pela API 2 Lojas e 6 produtos de `demo/catalogo.json` (formato C/D), idempotente.
+- Testes: 11 unitários (carregador + integridade do arquivo) e 4 de integração contra o compose (`npm run test:integration`
+  em `demo/`, **apaga os bancos**); o E2E de checkout passa depois do seed.
+- Próximas: T-030b (compradores/pedidos: `buyers[]`/`orders[]` já existem no formato, vazios) e T-030c (catálogo completo).
+
 ## 2026-10-20 — T-028 Vitrine profissional
 - Catalog: produto ganha categoria, marca, SKU, condição, fotos (URL), preço "de", peso/dimensões, garantia, frete grátis e ficha técnica (migration `ProductListingDetails`). `GET /products` com busca, filtros e ordenação.
 - Web: cabeçalho com busca + barra de categorias + rodapé; vitrine com banner, categorias, filtros e ordenação; página do produto com galeria, ficha técnica e relacionados; anúncio em 5 seções com pré-visualização.
