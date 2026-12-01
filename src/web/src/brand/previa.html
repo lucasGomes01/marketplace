@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia do logo do Achado</title>
+<!-- T-031e: página estática para o dono aprovar o logo. Abra direto no navegador (file://); usa os SVGs desta pasta. -->
+<style>
+  :root { --petroleo:#0B5C6B; --ambar:#F5A524; --grafite:#1B1F24; --fundo:#F6F7F8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", sans-serif; background:var(--fundo); color:var(--grafite); }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 56px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 28px; color:#555; max-width: 75ch; }
+  section { margin-bottom: 36px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  h2 small { font-weight: 400; color:#666; }
+  .fundos { display:grid; gap: 12px; }
+  .fundo { border-radius: 8px; padding: 20px; border:1px solid #e3e6e8; display:flex; align-items:flex-end; gap: 32px; flex-wrap: wrap; overflow:hidden; }
+  .claro { background:#fff; }
+  .escuro { background: var(--grafite); border-color: var(--grafite); color:#c9cdd2; }
+  figure { margin:0; display:flex; flex-direction:column; align-items:flex-start; gap: 8px; }
+  figcaption { font-size: 12px; color:#777; }
+  .escuro figcaption { color:#9aa1a9; }
+  img { display:block; max-width:100%; height:auto; }
+  .h16 img { height:16px; width:auto; }
+  .h32 img { height:32px; width:auto; }
+  .h180 img { height:180px; width:auto; }
+  /* Só na prévia: a versão de uma cor usa currentColor; aqui o mesmo arquivo aparece em branco no fundo escuro. */
+  .em-branco { filter: brightness(0) invert(1); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prévia do logo do Achado</h1>
+  <p class="lead">Quatro versões, cada uma a 16, 32 e 180 px de altura, sobre fundo claro e escuro. A palavra "achado"
+    é Inter SemiBold convertida em contornos; o símbolo é a etiqueta de preço com a lupa no furo.
+    A versão certa para cada fundo é a primeira (claro) e a segunda (escuro); as outras combinações estão aqui só para comparar.</p>
+
+  <section>
+    <h2>1. Fundo claro <small>achado-claro.svg</small></h2>
+    <div class="fundos">
+      <div class="fundo claro">
+        <figure class="h16"><img src="achado-claro.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-claro.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-claro.svg" alt="Achado"><figcaption>180 px</figcaption></figure>
+      </div>
+      <div class="fundo escuro">
+        <figure class="h16"><img src="achado-claro.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-claro.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-claro.svg" alt="Achado"><figcaption>180 px (versão errada para este fundo)</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Fundo escuro <small>achado-escuro.svg</small></h2>
+    <div class="fundos">
+      <div class="fundo claro">
+        <figure class="h16"><img src="achado-escuro.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-escuro.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-escuro.svg" alt="Achado"><figcaption>180 px (versão errada para este fundo)</figcaption></figure>
+      </div>
+      <div class="fundo escuro">
+        <figure class="h16"><img src="achado-escuro.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-escuro.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-escuro.svg" alt="Achado"><figcaption>180 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Uma cor só <small>achado-uma-cor.svg (currentColor; como imagem sai em petróleo)</small></h2>
+    <div class="fundos">
+      <div class="fundo claro">
+        <figure class="h16"><img src="achado-uma-cor.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-uma-cor.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-uma-cor.svg" alt="Achado"><figcaption>180 px</figcaption></figure>
+      </div>
+      <div class="fundo escuro">
+        <figure class="h16"><img class="em-branco" src="achado-uma-cor.svg" alt="Achado"><figcaption>16 px, em branco</figcaption></figure>
+        <figure class="h32"><img class="em-branco" src="achado-uma-cor.svg" alt="Achado"><figcaption>32 px, em branco</figcaption></figure>
+        <figure class="h180"><img class="em-branco" src="achado-uma-cor.svg" alt="Achado"><figcaption>180 px, em branco</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Ícone reduzido <small>achado-icone.svg (favicon e ícone de app)</small></h2>
+    <div class="fundos">
+      <div class="fundo claro">
+        <figure class="h16"><img src="achado-icone.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-icone.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-icone.svg" alt="Achado"><figcaption>180 px</figcaption></figure>
+      </div>
+      <div class="fundo escuro">
+        <figure class="h16"><img src="achado-icone.svg" alt="Achado"><figcaption>16 px</figcaption></figure>
+        <figure class="h32"><img src="achado-icone.svg" alt="Achado"><figcaption>32 px</figcaption></figure>
+        <figure class="h180"><img src="achado-icone.svg" alt="Achado"><figcaption>180 px</figcaption></figure>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
