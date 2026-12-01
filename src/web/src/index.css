@@ -1,31 +1,46 @@
+/*
+ * Tokens de cor do Achado: semânticos, um conjunto para o claro (:root) e outro para o escuro
+ * (:root[data-theme='dark']). Nenhuma cor literal fora destes dois blocos: src/theme/tokens.test.ts confere isso
+ * e o contraste WCAG AA. O âmbar (--offer) só aparece como fundo de selo, nunca como cor de texto.
+ */
 :root {
-  /* Paleta neutra com um único azul de marca; cor forte só onde há ação (comprar, buscar). */
-  --bg: #f2f3f5;
+  --brand: #0b5c6b;
+  --brand-hover: #084854;
+  --brand-soft: #e3eff1;
+  --on-brand: #ffffff;
+  --offer: #f5a524;
+  --on-offer: #1b1f24;
+  --bg: #f6f7f8;
   --surface: #ffffff;
-  --surface-muted: #f6f7f8;
-  --border: #e3e5e8;
-  --border-strong: #c9cdd3;
-  --text: #1b1d21;
-  --text-muted: #61666f;
-  --primary: #1257c7;
-  --primary-hover: #0e47a6;
-  --primary-soft: #eaf1fc;
-  --on-primary: #ffffff;
-  --accent: #1257c7;
+  --surface-muted: #eef0f2;
+  --surface-hover: #e4e7ea;
+  --text: #1b1f24;
+  --text-muted: #555c66;
+  --border: #e1e4e8;
+  --border-strong: #7f8790;
+  --success: #0f7b3b;
+  --success-soft: #e8f5ec;
   --danger: #c0262d;
   --danger-soft: #fdeceb;
-  --success-soft: #e8f5ec;
-  --success: #0f7b3b;
-  --warning-soft: #fdf3dc;
   --warning: #8a5a00;
-  --focus: #1257c7;
-  --ink: #1b1d21;
+  --warning-soft: #fdf3dc;
+  --focus: #0b5c6b;
+  /* Faixa grafite do cabeçalho e caixas escuras. */
+  --ink: #1b1f24;
   --on-ink: #ffffff;
-  --radius: 6px;
-  --radius-sm: 4px;
+  --on-ink-muted: #c9ced4;
+  --ink-hover: rgb(255 255 255 / 0.1);
+  --ink-border: rgb(255 255 255 / 0.35);
+  /* Petróleo claro sobre o grafite: detalhe da marca e anel de foco dentro da faixa escura. */
+  --brand-on-ink: #6fc3d1;
+  /* Fotos de produto costumam ter fundo branco: o quadro da foto fica branco nos dois temas. */
+  --image-bg: #ffffff;
   --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.04);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.1);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --theme-transition: 180ms;
 
   color-scheme: light;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -35,41 +50,51 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111214;
-    --surface: #1a1c1f;
-    --surface-muted: #212327;
-    --border: #2c2f34;
-    --border-strong: #3b3f45;
-    --text: #e6e7e9;
-    --text-muted: #9a9ea6;
-    --primary: #5b9bf0;
-    --primary-hover: #7eb1f4;
-    --primary-soft: #1b2a40;
-    --on-primary: #0c1320;
-    --accent: #5b9bf0;
-    --danger: #f87171;
-    --danger-soft: #3a1a1c;
-    --success-soft: #142a1c;
-    --success: #5fcf88;
-    --warning-soft: #3a2e12;
-    --warning: #f5c35b;
-    --focus: #5b9bf0;
-    --ink: #0a0b0c;
-    --on-ink: #e6e7e9;
-    --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.3);
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.5);
+/* Tema escuro: vale quando a raiz tem data-theme="dark" (posto pelo script do <head> e pelo botão de tema). */
+:root[data-theme='dark'] {
+  --brand: #4fb8c9;
+  --brand-hover: #79cbd8;
+  --brand-soft: #133238;
+  --on-brand: #0b1a1e;
+  --bg: #121417;
+  --surface: #1c2026;
+  --surface-muted: #242930;
+  --surface-hover: #2c323a;
+  --text: #e6e8eb;
+  --text-muted: #a0a7b0;
+  --border: #2e343c;
+  --border-strong: #6b737e;
+  --success: #5fcf88;
+  --success-soft: #142a1c;
+  --danger: #f87171;
+  --danger-soft: #3a1a1c;
+  --warning: #f5c35b;
+  --warning-soft: #3a2e12;
+  --focus: #4fb8c9;
+  --ink: #0e1013;
+  --on-ink: #e6e8eb;
+  --on-ink-muted: #b4bac2;
+  --ink-hover: rgb(255 255 255 / 0.08);
+  --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.5);
 
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  /* Troca de tema suave; regras de componente com transição própria continuam valendo. */
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--theme-transition);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-transition: 0ms;
+  }
 }
 
 body {
@@ -90,7 +115,7 @@ h2 {
 }
 
 a {
-  color: var(--primary);
+  color: var(--brand);
 }
 
 img {
@@ -125,8 +150,8 @@ img {
   z-index: 100;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--brand);
+  color: var(--on-brand);
   font-weight: 600;
   text-decoration: none;
 }
@@ -181,11 +206,11 @@ img {
 }
 
 .brand__dot {
-  color: var(--primary);
+  color: var(--brand);
 }
 
 .site-header .brand__dot {
-  color: #6aa5f5;
+  color: var(--brand-on-ink);
 }
 
 .search {
@@ -194,12 +219,12 @@ img {
   min-width: 0;
   max-width: 680px;
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
 }
 
 .search:focus-within {
-  outline: 2px solid #6aa5f5;
+  outline: 2px solid var(--brand-on-ink);
   outline-offset: 1px;
 }
 
@@ -208,7 +233,7 @@ img {
   min-width: 0;
   border: 0;
   background: transparent;
-  color: #1b1d21;
+  color: var(--text);
   font: inherit;
   font-size: 0.95rem;
   padding: 0 14px;
@@ -216,7 +241,7 @@ img {
 }
 
 .search__input::placeholder {
-  color: #7a7f87;
+  color: var(--text-muted);
 }
 
 .search__input:focus {
@@ -228,14 +253,14 @@ img {
   place-items: center;
   width: 48px;
   border: 0;
-  border-left: 1px solid #e3e5e8;
-  background: #f6f7f8;
-  color: #1b1d21;
+  border-left: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
   cursor: pointer;
 }
 
 .search__button:hover {
-  background: #eceef0;
+  background: var(--surface-hover);
 }
 
 .site-nav {
@@ -251,7 +276,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgb(255 255 255 / 0.82);
+  color: var(--on-ink-muted);
   font-weight: 500;
   font-size: 0.9rem;
   text-decoration: none;
@@ -265,8 +290,8 @@ img {
 .site-nav__link.active,
 .site-nav__user:hover,
 .site-nav__user.active {
-  color: #fff;
-  background: rgb(255 255 255 / 0.1);
+  color: var(--on-ink);
+  background: var(--ink-hover);
 }
 
 .site-nav__user-name {
@@ -278,21 +303,21 @@ img {
 
 .site-header__bar .button--ghost {
   background: transparent;
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.35);
+  color: var(--on-ink);
+  border-color: var(--ink-border);
 }
 
 .site-header__bar .button--ghost:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--ink-hover);
 }
 
 .site-header__bar .button--primary {
-  background: #fff;
-  color: #1b1d21;
+  background: var(--on-ink);
+  color: var(--ink);
 }
 
 .site-header__bar .button--primary:hover:not(:disabled) {
-  background: #e9eaec;
+  background: var(--on-ink-muted);
 }
 
 .site-nav__cart {
@@ -304,13 +329,13 @@ img {
   padding: 0 10px;
   margin-left: 6px;
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--on-ink);
   text-decoration: none;
 }
 
 .site-nav__cart:hover,
 .site-nav__cart.active {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--ink-hover);
 }
 
 .site-nav__cart-count {
@@ -318,12 +343,34 @@ img {
   height: 20px;
   padding: 0 6px;
   border-radius: 10px;
-  background: #fff;
-  color: #1b1d21;
+  background: var(--offer);
+  color: var(--on-offer);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 20px;
   text-align: center;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: -16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-ink);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--ink-hover);
+}
+
+.site-header__bar :focus-visible {
+  outline-color: var(--brand-on-ink);
 }
 
 /* Barra de categorias */
@@ -352,7 +399,7 @@ img {
 }
 
 .category-bar__link:hover {
-  color: var(--primary);
+  color: var(--brand);
 }
 
 .category-bar__link--all {
@@ -360,8 +407,8 @@ img {
 }
 
 .category-bar__link--active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--brand);
+  border-bottom-color: var(--brand);
   font-weight: 600;
 }
 
@@ -455,12 +502,12 @@ img {
 }
 
 .button--primary {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .button--primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: var(--brand-hover);
 }
 
 .button--ghost {
@@ -657,9 +704,9 @@ select.field__input {
   gap: 16px;
   margin-top: 24px;
   padding: 16px;
-  border: 1px dashed var(--primary);
+  border: 1px dashed var(--brand);
   border-radius: var(--radius);
-  background: var(--primary-soft);
+  background: var(--brand-soft);
 }
 
 .callout h2 {
@@ -704,8 +751,8 @@ select.field__input {
 }
 
 .badge--seller {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .badge--buyer {
@@ -769,7 +816,7 @@ select.field__input {
   display: grid;
   gap: 8px;
   font-size: 0.9rem;
-  color: rgb(255 255 255 / 0.8);
+  color: var(--on-ink-muted);
 }
 
 .sell-box li {
@@ -784,18 +831,18 @@ select.field__input {
   top: 0.6em;
   width: 6px;
   height: 6px;
-  background: #6aa5f5;
+  background: var(--brand-on-ink);
 }
 
 .sell-box .button {
   justify-self: start;
   margin-top: 4px;
-  background: #fff;
-  color: #1b1d21;
+  background: var(--on-ink);
+  color: var(--ink);
 }
 
 .sell-box .button:hover {
-  background: #e9eaec;
+  background: var(--on-ink-muted);
 }
 
 /* Home: departamentos */
@@ -829,7 +876,7 @@ select.field__input {
 }
 
 .departments__list a:hover .departments__name {
-  color: var(--primary);
+  color: var(--brand);
   text-decoration: underline;
 }
 
@@ -860,7 +907,7 @@ select.field__input {
 }
 
 .breadcrumb a:hover {
-  color: var(--primary);
+  color: var(--brand);
   text-decoration: underline;
 }
 
@@ -996,8 +1043,8 @@ select.field__input {
 }
 
 .filters__option--active {
-  color: var(--primary);
-  background: var(--primary-soft);
+  color: var(--brand);
+  background: var(--brand-soft);
   font-weight: 600;
 }
 
@@ -1011,7 +1058,7 @@ select.field__input {
 }
 
 .filters__check input {
-  accent-color: var(--primary);
+  accent-color: var(--brand);
   width: 16px;
   height: 16px;
 }
@@ -1058,7 +1105,7 @@ select.field__input {
 }
 
 .product-card:hover .product-card__name {
-  color: var(--primary);
+  color: var(--brand);
 }
 
 .product-card--preview:hover {
@@ -1085,14 +1132,14 @@ select.field__input {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #fff;
+  background: var(--image-bg);
 }
 
 .product-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fff;
+  background: var(--image-bg);
 }
 
 .product-image--placeholder {
@@ -1164,7 +1211,10 @@ select.field__input {
 .product-card__discount {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--success);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--offer);
+  color: var(--on-offer);
 }
 
 .product-card__shipping {
@@ -1284,7 +1334,7 @@ select.field__input {
 }
 
 .gallery__thumb--active {
-  border-color: var(--primary);
+  border-color: var(--brand);
 }
 
 .product-detail__info {
@@ -1328,7 +1378,10 @@ select.field__input {
 }
 
 .price-box__discount {
-  color: var(--success);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--offer);
+  color: var(--on-offer);
   font-weight: 800;
   font-size: 0.9rem;
 }
@@ -1395,7 +1448,7 @@ select.field__input {
   padding: 14px;
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
-  color: var(--primary);
+  color: var(--brand);
 }
 
 .seller-box p {
@@ -1562,9 +1615,9 @@ select.field__input {
 }
 
 .segmented__option--active {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
   font-weight: 700;
 }
 
@@ -1627,7 +1680,7 @@ select.field__input {
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--primary);
+  accent-color: var(--brand);
 }
 
 .switch__text {
@@ -1724,8 +1777,8 @@ select.field__input {
   width: 64px;
   height: 64px;
   border-radius: var(--radius-sm);
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--brand-soft);
+  color: var(--brand);
   font-weight: 700;
   font-size: 1.4rem;
 }
@@ -1946,7 +1999,7 @@ select.field__input {
 }
 
 .order-row__link:hover {
-  border-color: var(--primary);
+  border-color: var(--brand);
   box-shadow: var(--shadow);
 }
 
@@ -1977,8 +2030,8 @@ select.field__input {
 
 .badge--shipment-picked,
 .badge--shipment-packed {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .badge--shipment-shipped,

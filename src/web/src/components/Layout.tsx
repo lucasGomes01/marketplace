@@ -3,6 +3,7 @@ import { isSeller } from '../api/users'
 import { useAuth } from '../auth/context'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
+import { ThemeToggle } from '../theme/ThemeToggle'
 import { Icon } from './Icon'
 import { SearchBar } from './SearchBar'
 
@@ -84,6 +85,8 @@ export function Layout() {
                 </>
               ) : null}
             </nav>
+
+            <ThemeToggle />
           </div>
         </div>
 
