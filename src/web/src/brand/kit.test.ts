@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 /**
  * Kit de ícones do Achado (aba do navegador e tela inicial do celular), conferido como arquivos: o que o
  * index.html e o manifest citam tem que existir em public/ e ter o tamanho anunciado. Os PNGs e o .ico saem de
- * scripts/gerar-icones.mjs.
+ * scripts/generate-icons.mjs.
  */
 const web = resolve(__dirname, '../..')
 const publicDir = resolve(web, 'public')
@@ -27,8 +27,8 @@ function pngSize(file: string): [number, number] {
   return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
 }
 
-describe('kit de ícones do Achado', () => {
-  it('a aba usa o ícone reduzido do logo em SVG, com .ico de reserva', () => {
+describe('Achado icon kit', () => {
+  it('the tab uses the reduced logo icon as SVG, with an .ico fallback', () => {
     const svg = tagAttr(/<link [^>]*rel="icon"[^>]*type="image\/svg\+xml"[^>]*>/, 'href')
     expect(svg).toBe('/favicon.svg')
     expect(readFileSync(publicFile(svg!), 'utf8')).toBe(
@@ -40,16 +40,24 @@ describe('kit de ícones do Achado', () => {
     const bytes = readFileSync(publicFile(ico!))
     // Cabeçalho ICONDIR: reservado 0, tipo 1 (ícone), ao menos uma imagem.
     expect([bytes.readUInt16LE(0), bytes.readUInt16LE(2)]).toEqual([0, 1])
-    expect(bytes.readUInt16LE(4)).toBeGreaterThan(0)
+    const count = bytes.readUInt16LE(4)
+    expect(count).toBeGreaterThan(0)
+
+    // O sizes do <link> anuncia exatamente as imagens dentro do .ico (entradas de 16 bytes; 0 = 256 px).
+    const contained = Array.from({ length: count }, (_, i) => {
+      const [w, h] = [bytes.readUInt8(6 + 16 * i), bytes.readUInt8(7 + 16 * i)].map((v) => v || 256)
+      return `${w}x${h}`
+    })
+    expect(tagAttr(/<link [^>]*rel="icon"[^>]*sizes="[^"]*"[^>]*>/, 'sizes')?.split(/\s+/).sort()).toEqual(contained.sort())
   })
 
-  it('o iPhone usa um ícone de 180 px', () => {
+  it('the iPhone uses a 180 px icon', () => {
     const href = tagAttr(/<link [^>]*rel="apple-touch-icon"[^>]*>/, 'href')
     expect(href).toBeDefined()
     expect(pngSize(publicFile(href!))).toEqual([180, 180])
   })
 
-  it('o manifest se chama Achado, tem cor de tema e ícones de 192 e 512 px que existem', () => {
+  it('the manifest is named Achado, has a theme color and existing 192 and 512 px icons', () => {
     const href = tagAttr(/<link [^>]*rel="manifest"[^>]*>/, 'href')
     expect(href).toBeDefined()
     const manifest = JSON.parse(readFileSync(publicFile(href!), 'utf8'))
@@ -71,7 +79,7 @@ describe('kit de ícones do Achado', () => {
     expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']))
   })
 
-  it('a barra do navegador no celular usa a mesma cor de tema do manifest', () => {
+  it('the mobile browser bar uses the same theme color as the manifest', () => {
     const manifest = JSON.parse(readFileSync(resolve(publicDir, 'manifest.webmanifest'), 'utf8'))
     expect(tagAttr(/<meta [^>]*name="theme-color"[^>]*>/, 'content')).toBe(manifest.theme_color)
   })

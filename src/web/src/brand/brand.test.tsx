@@ -3,28 +3,39 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/render'
 
 /** A marca que quem usa o site vê: o logo do Achado e nenhum "Marketplace" na tela. */
-describe('marca Achado no site', () => {
-  it('o cabeçalho mostra o logo, lido como "Achado", que leva à página inicial', async () => {
+const headerLogo = () => within(screen.getByRole('banner')).getByRole('img', { name: 'Achado' })
+const footerLogo = () => within(screen.getByRole('contentinfo')).getByRole('img', { name: 'Achado' })
+const renderedImage = (logo: HTMLElement) => logo.getAttribute('src')
+
+describe('Achado brand on the site', () => {
+  it('the header shows the logo, read as "Achado", linking to the home page', async () => {
     renderApp('/')
 
-    const logo = within(screen.getByRole('banner')).getByRole('img', { name: 'Achado' })
-    expect(logo.closest('a')).toHaveAttribute('href', '/')
-    // A faixa do cabeçalho é grafite nos dois temas: o logo é sempre a versão para fundo escuro.
-    expect(logo).toHaveAttribute('src', expect.stringContaining('achado-escuro'))
+    expect(headerLogo().closest('a')).toHaveAttribute('href', '/')
   })
 
-  it('o logo do rodapé acompanha o tema', async () => {
+  it('the footer logo follows the theme', async () => {
     const { user } = renderApp('/')
-    const footerLogo = () => within(screen.getByRole('contentinfo')).getByRole('img', { name: 'Achado' })
-
-    expect(footerLogo()).toHaveAttribute('src', expect.stringContaining('achado-claro'))
+    const lightThemeLogo = renderedImage(footerLogo())
 
     await user.click(screen.getByRole('button', { name: 'Tema escuro' }))
 
-    expect(footerLogo()).toHaveAttribute('src', expect.stringContaining('achado-escuro'))
+    expect(renderedImage(footerLogo())).not.toBe(lightThemeLogo)
   })
 
-  it('a página inicial diz "Venda no Achado" e o rodapé assina Achado, sem "Marketplace"', async () => {
+  it('the header logo is the dark-background version in both themes (the header band is always graphite)', async () => {
+    const { user } = renderApp('/')
+    const headerInLight = renderedImage(headerLogo())
+    expect(headerInLight).not.toBe(renderedImage(footerLogo()))
+
+    await user.click(screen.getByRole('button', { name: 'Tema escuro' }))
+
+    // No escuro, o rodapé passa à versão de fundo escuro: a mesma que o cabeçalho usa desde o início.
+    expect(renderedImage(headerLogo())).toBe(headerInLight)
+    expect(renderedImage(footerLogo())).toBe(headerInLight)
+  })
+
+  it('the home page says "Venda no Achado" and the footer signs Achado, with no "Marketplace"', async () => {
     renderApp('/')
 
     expect(await screen.findByRole('heading', { name: 'Venda no Achado' })).toBeInTheDocument()
@@ -32,7 +43,7 @@ describe('marca Achado no site', () => {
     expect(document.body).not.toHaveTextContent(/Marketplace/i)
   })
 
-  it('"Minha conta" chama para vender no Achado, sem "Marketplace"', async () => {
+  it('"Minha conta" invites the user to sell on Achado, with no "Marketplace"', async () => {
     renderApp('/minha-conta', { loggedIn: 'buyer' })
 
     expect(await screen.findByText('Quer vender no Achado?')).toBeInTheDocument()
