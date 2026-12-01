@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // O CSS é lido do disco: o Vitest esvazia imports de .css (até com ?raw).
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -219,5 +219,127 @@ describe('texto', () => {
   it.each(['h1', 'h2', 'h3'])('%s é firme (peso ≥ 600)', (tag) => {
     const rule = cssWithoutComments.match(new RegExp(`^(?:[a-z0-9, ]*\\b)?${tag}\\b[a-z0-9, ]* \\{[^}]*\\}`, 'm'))?.[0]
     expect(Number(rule?.match(/font-weight:\s*(\d+)/)?.[1])).toBeGreaterThanOrEqual(600)
+  })
+})
+
+/** Corpo da regra cujo seletor é exatamente `selector`. */
+function rule(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = cssWithoutComments.match(new RegExp(`^${escaped} \\{([^}]*)\\}`, 'm'))
+  if (!match) throw new Error(`regra não encontrada: ${selector}`)
+  return match[1]
+}
+
+/** Token usado numa propriedade da regra: `color: var(--on-brand)` → `on-brand`. */
+function tokenOf(body: string, property: string): string {
+  const match = body.match(new RegExp(`(?:^|[\\s;])${property}:\\s*var\\(--([a-z0-9-]+)\\)`))
+  if (!match) throw new Error(`${property} sem token em: ${body}`)
+  return match[1]
+}
+
+/** Código das telas e componentes (sem os testes). */
+const screens = (readdirSync(resolve(__dirname, '..'), { recursive: true }) as string[])
+  .filter((file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx'))
+  .map((file) => [file, readFileSync(resolve(__dirname, '..', file), 'utf8')] as const)
+
+describe('botões: só primário e secundário', () => {
+  const VARIANTS = ['primary', 'secondary']
+  const SIZES = ['small', 'large', 'block']
+
+  it('o CSS só define as variações primária e secundária (mais tamanhos)', () => {
+    const modifiers = new Set([...cssWithoutComments.matchAll(/\.button--([a-z-]+)/g)].map((m) => m[1]))
+    expect([...modifiers].sort()).toEqual([...VARIANTS, ...SIZES].sort())
+  })
+
+  it('todo botão das telas é primário ou secundário', () => {
+    const buttons = screens.flatMap(([file, source]) =>
+      [...source.matchAll(/className=["'`]([^"'`]*)["'`]/g)]
+        .map((m) => m[1])
+        .filter((names) => /(?:^|\s)button(?:\s|$)/.test(names))
+        .map((names) => [file, names] as const),
+    )
+    expect(buttons.length).toBeGreaterThan(10)
+    const offenders = buttons.filter(([, names]) => {
+      const modifiers = names.match(/button--[a-z-]+/g)?.map((m) => m.slice('button--'.length)) ?? []
+      const variants = modifiers.filter((m) => VARIANTS.includes(m))
+      return variants.length !== 1 || modifiers.some((m) => !VARIANTS.includes(m) && !SIZES.includes(m))
+    })
+    expect(offenders).toEqual([])
+  })
+
+  describe.each(Object.entries(themes))('no tema %s', (_, tokens) => {
+    it.each(VARIANTS)('o texto do botão %s passa 4,5:1 sobre o fundo dele', (variant) => {
+      const body = rule(`.button--${variant}`)
+      expect(contrast(tokens[tokenOf(body, 'color')], tokens[tokenOf(body, 'background')])).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('a borda do botão secundário passa 3:1 sobre o fundo dele', () => {
+      const body = rule('.button--secondary')
+      expect(contrast(tokens[tokenOf(body, 'border-color')], tokens[tokenOf(body, 'background')])).toBeGreaterThanOrEqual(3)
+    })
+
+    it('o botão desabilitado continua legível (4,5:1)', () => {
+      const body = rule('.button:disabled')
+      expect(contrast(tokens[tokenOf(body, 'color')], tokens[tokenOf(body, 'background')])).toBeGreaterThanOrEqual(4.5)
+    })
+  })
+
+  it('o botão desabilitado tem cores próprias, sem apagar o texto com opacidade', () => {
+    const disabled = rule('.button:disabled')
+    expect(disabled).not.toMatch(/opacity/)
+    expect(disabled).toMatch(/cursor:\s*not-allowed/)
+    for (const variant of VARIANTS) {
+      const body = rule(`.button--${variant}`)
+      expect(tokenOf(disabled, 'background')).not.toBe(tokenOf(body, 'background'))
+      expect(tokenOf(disabled, 'color')).not.toBe(tokenOf(body, 'color'))
+    }
+  })
+})
+
+describe('campo de formulário', () => {
+  it('texto, número, seleção e área de texto usam o mesmo estilo de campo', () => {
+    const fields = screens.flatMap(([, source]) =>
+      [...source.matchAll(/<(?:input|select|textarea)\b(?:=>|[^>])*>/g)]
+        .map((m) => m[0])
+        .filter((tag) => !/type="(checkbox|radio)"/.test(tag)),
+    )
+    expect(fields.length).toBeGreaterThan(5)
+    // A busca do cabeçalho é a exceção: o campo fica dentro da caixa de busca, que mostra o foco por fora.
+    expect(fields.filter((tag) => !/field__input|search__input/.test(tag))).toEqual([])
+  })
+
+  it('o erro usa o token de perigo', () => {
+    expect(tokenOf(rule(".field__input[aria-invalid='true']"), 'border-color')).toBe('danger')
+  })
+
+  it('o foco do campo usa :focus-visible com o token de foco, cheio', () => {
+    expect(rule('.field__input:focus-visible')).toMatch(/outline:\s*2px solid var\(--focus\)/)
+  })
+})
+
+describe('foco visível', () => {
+  it('todo elemento interativo mostra o foco com :focus-visible e o token de foco', () => {
+    expect(rule(':focus-visible')).toMatch(/outline:\s*2px solid var\(--focus\)/)
+  })
+
+  it('nenhuma regra usa :focus no lugar de :focus-visible (exceto o link de pular e a busca)', () => {
+    const selectors = [...cssWithoutComments.matchAll(/^([^{}\n]*:focus(?![-\w])[^{}\n]*) \{/gm)].map((m) => m[1])
+    expect(selectors.sort()).toEqual(['.search__input:focus', '.skip-link:focus'])
+  })
+
+  it('todo contorno é cheio e vem de um token de foco (sem transparência)', () => {
+    const outlines = [...cssWithoutComments.matchAll(/(?:^|[\s;])outline(?:-color)?:\s*([^;]+);/g)].map((m) => m[1].trim())
+    const allowed = /^(?:2px solid )?var\(--(focus|brand-on-ink)\)$/
+    expect(outlines.filter((v) => !allowed.test(v) && v !== 'none')).toEqual([])
+  })
+
+  it('só o campo de busca tira o contorno, porque a caixa de busca mostra o foco no lugar dele', () => {
+    expect(rule('.search:focus-within')).toMatch(/outline:\s*2px solid var\(--brand-on-ink\)/)
+    const none = [...cssWithoutComments.matchAll(/^([^{}\n]+) \{[^}]*outline:\s*none/gm)].map((m) => m[1])
+    expect(none).toEqual(['.search__input:focus'])
+  })
+
+  it.each(Object.entries(themes))('o foco passa 3:1 sobre a superfície cinza no tema %s', (_, tokens) => {
+    expect(contrast(tokens.focus, tokens['surface-muted'])).toBeGreaterThanOrEqual(3)
   })
 })

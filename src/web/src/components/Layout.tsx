@@ -67,7 +67,7 @@ export function Layout() {
                     <UserIcon size={18} />
                     <span className="site-nav__user-name">{state.user.name}</span>
                   </NavLink>
-                  <button type="button" className="button button--ghost button--small" onClick={handleLogout}>
+                  <button type="button" className="button button--secondary button--small" onClick={handleLogout}>
                     Sair
                   </button>
                   <NavLink to="/carrinho" className="site-nav__cart" aria-label={`Carrinho (${count})`}>
@@ -80,7 +80,7 @@ export function Layout() {
                 </>
               ) : state.status === 'anonymous' ? (
                 <>
-                  <NavLink to="/entrar" className="button button--ghost button--small">
+                  <NavLink to="/entrar" className="button button--secondary button--small">
                     Entrar
                   </NavLink>
                   <NavLink to="/cadastro" className="button button--primary button--small">

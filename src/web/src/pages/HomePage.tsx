@@ -108,7 +108,7 @@ export function HomePage() {
                 <li>Pedidos a despachar organizados por etapa</li>
                 <li>Mesma conta para comprar e vender</li>
               </ul>
-              <Link to="/vender/novo" className="button">
+              <Link to="/vender/novo" className="button button--primary">
                 Começar a anunciar
               </Link>
             </aside>
@@ -205,7 +205,7 @@ function Filters({
 
   return (
     <aside className={`filters${open ? ' filters--open' : ''}`} aria-label="Filtros">
-      <button type="button" className="button button--ghost filters__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="button button--secondary filters__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <FunnelIcon size={18} /> Filtros
       </button>
 
@@ -273,7 +273,7 @@ function Filters({
               aria-label="Preço máximo"
               defaultValue={filter.maxPrice ?? ''}
             />
-            <button type="submit" className="button button--ghost button--small">
+            <button type="submit" className="button button--secondary button--small">
               Aplicar
             </button>
           </form>
@@ -290,7 +290,7 @@ function Filters({
         {filtered ? (
           <button
             type="button"
-            className="button button--ghost button--block"
+            className="button button--secondary button--block"
             onClick={() => update({ busca: null, categoria: null, condicao: null, min: null, max: null, frete: null })}
           >
             Limpar filtros
@@ -335,7 +335,7 @@ function Catalog({
       <div className="empty-state">
         <SearchIcon size={32} />
         <p>Nenhum produto encontrado com esses filtros.</p>
-        <Link to="/" className="button button--ghost">
+        <Link to="/" className="button button--secondary">
           Ver todos os produtos
         </Link>
       </div>
@@ -372,7 +372,7 @@ function Catalog({
       {totalPages > 1 ? (
         <nav className="pagination" aria-label="Paginação">
           {page > 1 ? (
-            <Link to={pageLink(page - 1)} className="button button--ghost">
+            <Link to={pageLink(page - 1)} className="button button--secondary">
               Anterior
             </Link>
           ) : (
@@ -382,7 +382,7 @@ function Catalog({
             Página {page} de {totalPages}
           </span>
           {page < totalPages ? (
-            <Link to={pageLink(page + 1)} className="button button--ghost">
+            <Link to={pageLink(page + 1)} className="button button--secondary">
               Próxima
             </Link>
           ) : (

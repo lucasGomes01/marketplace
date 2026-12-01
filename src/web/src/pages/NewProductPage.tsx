@@ -295,7 +295,7 @@ export function NewProductPage() {
             </ul>
             {fieldErrors.imageUrls ? <p className="field__error">{fieldErrors.imageUrls}</p> : null}
             {imageUrls.length < MAX_IMAGES ? (
-              <button type="button" className="button button--ghost button--small" onClick={() => setImageUrls([...imageUrls, ''])}>
+              <button type="button" className="button button--secondary button--small" onClick={() => setImageUrls([...imageUrls, ''])}>
                 <PlusIcon size={16} /> Adicionar foto
               </button>
             ) : null}
@@ -355,7 +355,7 @@ export function NewProductPage() {
               {attributes.length < MAX_ATTRIBUTES ? (
                 <button
                   type="button"
-                  className="button button--ghost button--small attribute-inputs__add"
+                  className="button button--secondary button--small attribute-inputs__add"
                   onClick={() => setAttributes([...attributes, { key: nextKey++, name: '', value: '' }])}
                 >
                   <PlusIcon size={16} /> Adicionar característica
