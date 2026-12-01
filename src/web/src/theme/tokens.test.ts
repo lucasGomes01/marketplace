@@ -132,3 +132,92 @@ describe('paleta do Achado', () => {
     expect(luminance(themes.escuro.brand)).toBeGreaterThan(luminance(themes.claro.brand))
   })
 })
+
+function px(value: string | undefined): number {
+  const match = value?.match(/^(\d+(?:\.\d+)?)px$/)
+  if (!match) throw new Error(`valor não está em px: ${value}`)
+  return Number(match[1])
+}
+
+const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
+
+describe('cantos', () => {
+  it('os tokens de canto ficam entre 6 e 8 px', () => {
+    const radii = Object.entries(themes.claro).filter(([name]) => /^radius(-sm|-lg)?$/.test(name))
+    expect(radii.map(([name]) => name)).toEqual(expect.arrayContaining(['radius', 'radius-sm']))
+    for (const [, value] of radii) {
+      expect(px(value)).toBeGreaterThanOrEqual(6)
+      expect(px(value)).toBeLessThanOrEqual(8)
+    }
+  })
+
+  it('todo border-radius do CSS vem de token (ou é círculo)', () => {
+    const values = [...cssWithoutComments.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim())
+    const literal = values.filter((v) => !/^var\(--radius[a-z-]*\)$/.test(v) && v !== '50%')
+    expect(literal).toEqual([])
+  })
+})
+
+describe('sombras', () => {
+  const shadows = Object.entries(themes.claro).filter(([name]) => /^shadow(-[a-z]+)?$/.test(name))
+
+  it.each(shadows)('--%s é quase invisível no claro (opacidade ≤ 0,08, desfoque ≤ 8 px)', (_, value) => {
+    const match = value.match(/^0 (\d+)px (\d+)px rgb\(0 0 0 \/ (0?\.\d+)\)$/)
+    expect(match, value).not.toBeNull()
+    expect(Number(match![2])).toBeLessThanOrEqual(8)
+    expect(Number(match![3])).toBeLessThanOrEqual(0.08)
+  })
+
+  it('todo box-shadow do CSS vem de token', () => {
+    const values = [...cssWithoutComments.matchAll(/box-shadow:\s*([^;]+);/g)].map((m) => m[1].trim())
+    expect(values.filter((v) => !/^var\(--shadow[a-z-]*\)$/.test(v) && v !== 'none')).toEqual([])
+  })
+})
+
+describe('escala de espaçamento', () => {
+  const spaces = Object.entries(themes.claro).filter(([name]) => /^space-\d+$/.test(name))
+
+  it('existe, de 4 px até 64 px', () => {
+    const values = spaces.map(([, value]) => px(value))
+    expect(values).toContain(4)
+    expect(values).toContain(64)
+  })
+
+  it.each(spaces)('--%s é múltiplo de 4 px', (_, value) => {
+    expect(px(value) % 4).toBe(0)
+  })
+})
+
+describe('fonte Inter', () => {
+  const fontFaces = [...cssWithoutComments.matchAll(/@font-face \{[^}]*\}/g)].map((m) => m[0])
+
+  it('vem empacotada do @fontsource-variable/inter, só o subconjunto latin', () => {
+    expect(fontFaces).toHaveLength(1)
+    expect(fontFaces[0]).toMatch(/font-family:\s*'Inter Variable'/)
+    expect(fontFaces[0]).toMatch(/url\('@fontsource-variable\/inter\/files\/inter-latin-wght-normal\.woff2'\)/)
+  })
+
+  it('é a primeira fonte do site', () => {
+    const root = cssWithoutComments.match(/^:root \{[^}]*\}/m)![0]
+    expect(root).toMatch(/font-family:\s*'Inter Variable',/)
+  })
+
+  it('não chama o Google Fonts', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
+    expect(html + css).not.toMatch(/fonts\.(googleapis|gstatic)\.com/)
+  })
+})
+
+describe('texto', () => {
+  it('o texto base fica entre 15 e 16 px', () => {
+    const size = px(themes.claro['font-size-base'])
+    expect(size).toBeGreaterThanOrEqual(15)
+    expect(size).toBeLessThanOrEqual(16)
+    expect(cssWithoutComments.match(/^body \{[^}]*\}/m)?.[0]).toMatch(/font-size:\s*var\(--font-size-base\)/)
+  })
+
+  it.each(['h1', 'h2', 'h3'])('%s é firme (peso ≥ 600)', (tag) => {
+    const rule = cssWithoutComments.match(new RegExp(`^(?:[a-z0-9, ]*\\b)?${tag}\\b[a-z0-9, ]* \\{[^}]*\\}`, 'm'))?.[0]
+    expect(Number(rule?.match(/font-weight:\s*(\d+)/)?.[1])).toBeGreaterThanOrEqual(600)
+  })
+})

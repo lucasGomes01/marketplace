@@ -3,6 +3,21 @@
  * (:root[data-theme='dark']). Nenhuma cor literal fora destes dois blocos: src/theme/tokens.test.ts confere isso
  * e o contraste WCAG AA. O âmbar (--offer) só aparece como fundo de selo, nunca como cor de texto.
  */
+
+/*
+ * Inter Variable empacotada pelo build (sem Google Fonts). Só o subconjunto latin, que cobre o português;
+ * o arquivo vem do pacote @fontsource-variable/inter e o Vite copia para dist/assets.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --brand: #0b5c6b;
   --brand-hover: #084854;
@@ -37,13 +52,29 @@
   --image-bg: #ffffff;
   --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.04);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.1);
-  --radius: 6px;
-  --radius-sm: 4px;
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.08);
+  /*
+   * Escala de espaçamento de 4 px (I-16). Pronta para a fase I: o CSS antigo migra tela a tela, não de uma vez.
+   */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  /* Cantos (I-16): 6–8 px. --radius-round só para contadores (selo de número do carrinho). */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-round: 999px;
   --theme-transition: 180ms;
+  --font-size-base: 15px;
 
   color-scheme: light;
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -101,17 +132,26 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
+  font-size: var(--font-size-base);
 }
 
+/* Títulos firmes: peso alto e tracking levemente negativo (Inter). */
 h1 {
   font-size: 1.6rem;
+  font-weight: 700;
   line-height: 1.25;
   margin: 0 0 0.25rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 h2 {
-  letter-spacing: -0.005em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 a {
@@ -129,6 +169,11 @@ img {
 
 .muted {
   color: var(--text-muted);
+}
+
+/* Todo preço (componente Price): números de largura fixa, alinhados de um cartão para o outro. */
+.price {
+  font-variant-numeric: tabular-nums;
 }
 
 .sr-only {
@@ -345,7 +390,7 @@ img {
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-round);
   background: var(--offer);
   color: var(--on-offer);
   font-size: 0.75rem;
@@ -1031,7 +1076,7 @@ select.field__input {
   width: 100%;
   padding: 5px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
   font: inherit;

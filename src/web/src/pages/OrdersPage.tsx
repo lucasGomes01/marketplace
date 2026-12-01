@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { deliverySummary, ordersApi, type Order } from '../api/orders'
 import { useAuth } from '../auth/context'
 import { OrderStatusBadge } from '../components/OrderStatusBadge'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; orders: Order[] }
 
@@ -77,7 +77,7 @@ export function OrdersPage() {
                 {deliverySummary(order) ? <span className="muted">Entrega: {deliverySummary(order)}</span> : null}
               </span>
               <span className="order-row__side">
-                <strong>{formatPrice(order.total, order.currency)}</strong>
+                <strong><Price amount={order.total} currency={order.currency} /></strong>
                 <OrderStatusBadge status={order.status} />
               </span>
             </Link>
