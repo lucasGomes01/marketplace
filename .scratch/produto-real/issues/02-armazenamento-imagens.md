@@ -50,3 +50,36 @@ projeto `proto-imagens`: SeaweedFS + imgproxy + uma API .NET de um arquivo com `
 - Ler largura/altura sem decodificar a imagem inteira com biblioteca vulnerável: o `SixLabors.ImageSharp` 3.1.12
   (último 3.1.x) acusou 3 alertas altos e 2 moderados no restore. Ou atualizar para uma versão corrigida, ou ler só o cabeçalho.
 - Se um dia quiser limitar tamanho já no upload: POST pré-assinado com `content-length-range` (não testado no SeaweedFS).
+
+## Fase C, grilling de 2026-12-01
+
+Decidido com o humano (glossário: Rascunho, Publicado, Foto, Capa, Variação de foto; ADR-009):
+
+- **Status do Product**: `Draft` → `Published`, publicar é só de ida (o `Paused` fica para a E). O termo do domínio
+  continua sendo Product.
+- **Rascunho é invisível**: fora de `GET /products`; `GET /products/{id}` dá 404 para quem não é o dono; o Cart recusa
+  (já consulta o Catalog sem o token); a reserva de estoque do `order.placed` recusa Rascunho (`stock.rejected`).
+- **`POST /products` sempre cria Rascunho**, e entra `POST /products/{id}/publish`. `Publish()` exige ≥ 1 Foto. As
+  invariantes "de venda" ficam no publicar: os Atributos obrigatórios da T-029 serão conferidos ao publicar, não ao criar.
+- **`DELETE /products/{id}`** só em Rascunho e só para o dono, apagando as Fotos no storage.
+- **Upload**: `POST /products/{id}/photos/uploads` `{contentType,size}` → `{uploadId, uploadUrl}` (já recusa tipo,
+  tamanho e 8 Fotos); PUT direto em `tmp/{productId}/{uuid}`; `POST /products/{id}/photos` `{uploadId}` confirma
+  (HEAD, limites, ≥ 600×600, hash), copia para `products/{productId}/{hash}.{ext}` e apaga o tmp. Mesma foto
+  duas vezes devolve a Foto existente; o limite de 8 é conferido de novo na confirmação.
+- **Bucket `media`**, prefixo por dono (espaço para `stores/` na fase F).
+- **PUT direto no SeaweedFS; imagens pelo Gateway em `/img/**`** (`Cache-Control: immutable`).
+- **Resposta**: `images: [{ id, width, height, urls: { thumb, card, large } }]` (160 / 400 / 1200, webp/avif
+  automático), assinadas pelo Catalog e sem validade. `imageUrls` sai do contrato e o formulário deixa de aceitar URL.
+- **Sem migração de dados**: a coluna `ImageUrls` cai, entra `ProductImages`; os produtos que já existem viram `Published`.
+- **Fotos só em Rascunho**: enviar, remover (apaga o objeto na hora) e tornar Capa (`Position` 0). Editar Fotos de
+  Publicado e arrastar para reordenar ficam para a E.
+- **Dimensões**: `SixLabors.ImageSharp` 4.1.4 (`Image.Identify`); os alertas param em 3.2.0 / 4.1.2.
+- **Front**: formulário → Rascunho → `/vender/{id}/fotos` → Publicar; lista mínima "Seus rascunhos"
+  (`GET /products/mine?status=draft`), embrião do "Meus anúncios" da E.
+- **Infra**: `seaweedfs` + `imgproxy` + `media-init` (bucket, CORS, ciclo de vida do `tmp/`; sai como o `kafka-init`).
+  Credenciais e chave/sal no `.env`. Testes de integração do Catalog com SeaweedFS real (Testcontainers); imgproxy só no E2E.
+- **k6 dentro do Docker**: PUT para `seaweedfs:8333` com `Host: localhost:8333` forçado (a SigV4 confere o Host).
+  Plano B: reaproveitar uma Foto enviada por um passo no host.
+- **Fatias T-032**: a) bala traçadora (status, upload, `ProductImages`, imgproxy, `/img/**`, Capa no cartão, 1 foto);
+  b) regras (limites, repetida, remover, Capa, descartar, defesa na reserva); c) telas (Fotos, galeria, Seus
+  rascunhos, E2E); d) clientes (seed pela API sem `public/demo/fotos`, k6, E2E).

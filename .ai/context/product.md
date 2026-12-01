@@ -39,7 +39,11 @@ disputas · notificações · imagens de produto.
 | Avaliação | Nota de 1 a 5 estrelas, com texto opcional, que um Buyer dá a um Product que comprou |
 | Reputação | Nota da Loja, calculada a partir das Avaliações dos produtos dela; não é avaliada à parte |
 | Buyer / Comprador | Toda conta (papel `Buyer` sempre presente); dona de carrinho e pedidos |
-| Product | Item à venda de um Seller. Preço em `Money` (decimal + moeda BRL) |
+| Product | Item à venda de um Seller. Preço em `Money` (decimal + moeda BRL). Nasce Rascunho e só é vendido depois de Publicado |
+| Rascunho (`Draft`) | Product que o Seller ainda está montando: só o dono o vê, não aparece na vitrine nem pode ir para carrinho ou pedido. É só nele que se mexe nas Fotos |
+| Publicado (`Published`) | Product à venda: aparece na vitrine e pode ser comprado. Publicar exige ao menos uma Foto e não tem volta para Rascunho |
+| Foto | Imagem de um Product enviada pelo Seller (até 8). A primeira é a Capa, que representa o Product na vitrine. Trocar uma Foto é apagar e enviar outra; ela nunca muda depois de enviada |
+| Variação de foto | Versão de uma Foto num tamanho fixo (miniatura, cartão, ampliada), gerada sob demanda e sem os metadados pessoais do arquivo original |
 | Departamento | Primeiro nível da árvore do catálogo (ex.: Celulares). Agrupa Categorias; não recebe Product |
 | Categoria | Folha da árvore (ex.: Celulares › Smartphones). Todo Product está em exatamente uma; ela define a Ficha técnica |
 | Atributo | Característica que uma Categoria pede ao anunciar (ex.: Memória RAM), com tipo e, se for lista, opções. Uma Categoria herda os atributos do seu Departamento |
