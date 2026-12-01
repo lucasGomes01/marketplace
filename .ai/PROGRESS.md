@@ -2,6 +2,12 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031b Inter, preços, cantos e sombras
+- Web: Inter Variable empacotada (`@fontsource-variable/inter`, só o `woff2` latin, sem Google Fonts); texto base 15 px, títulos 700/650/600.
+- `components/Price.tsx` com `tabular-nums` em todas as telas com preço; nenhum `.tsx` fora dele chama `formatPrice`.
+- Tokens: cantos 8/6 px (+ `--radius-round` só no contador do carrinho), sombras ≤ 0,08 / 8 px, escala `--space-1…16`
+  (múltiplos de 4 px, ainda sem uso — migração na fase I). Testes em `tokens.test.ts` e `Price.test.tsx`.
+
 ## 2026-12-01 — T-031f Marca no site
 - Web: `brand/Logo.tsx` põe o logo da T-031e no cabeçalho (versão de fundo escuro fixa: a faixa é grafite nos dois
   temas) e no rodapé (segue o tema); "Marketplace" → "Achado" em todo texto visível.
