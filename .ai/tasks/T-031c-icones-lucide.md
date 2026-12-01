@@ -14,7 +14,7 @@ traço, e quem usa leitor de tela ouve o nome dos botões só de ícone e não o
 - [x] Todos os ícones têm o mesmo traço e o tamanho vem do lugar onde aparecem.
 - [x] Ícones decorativos ficam escondidos do leitor de tela; todo botão ou link só de ícone tem nome acessível.
 - [x] Os testes de página existentes continuam verdes (eles buscam por papel e nome).
-- [ ] Se a T-031a já estiver feita, o botão de tema passa a usar os ícones sol/lua do lucide.
+- [x] Se a T-031a já estiver feita, o botão de tema passa a usar os ícones sol/lua do lucide.
 
 ## Testes esperados
 - Vitest, app inteiro: os botões só de ícone do cabeçalho (conta, carrinho) são encontrados pelo nome acessível.
@@ -33,3 +33,4 @@ traço, e quem usa leitor de tela ouve o nome dos botões só de ícone e não o
 - Testes: `src/components/Icons.test.tsx` (app inteiro): nomes dos ícones do cabeçalho e dos botões só de ícone do
   formulário de anúncio; nenhum `svg` visível ao leitor de tela na vitrine, no produto e no formulário.
 - Último critério (botão de tema da T-031a) pendente: a T-031a ainda não está na branch de integração.
+- 2026-12-01: com o merge da T-031a na branch de integração, o botão de tema usa `SunIcon`/`MoonIcon` do lucide; último critério atendido.

@@ -2,6 +2,12 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031a Tema claro/escuro
+- Web: tokens semânticos do Achado em `src/index.css`, claro em `:root` e escuro sob `:root[data-theme='dark']` (petróleo `#4FB8C9`); nenhuma cor literal fora deles, contraste AA testado em `tokens.test.ts`.
+- Script no `<head>` aplica o tema gravado antes da primeira pintura; `ThemeToggle` no cabeçalho (sol/lua do lucide, `aria-pressed`). Primeira visita sempre clara.
+- `border-strong` do claro escureceu para `#7F8790` (3:1); selos em âmbar (% OFF, contador do carrinho) sempre com texto grafite.
+- E2E `e2e/tests/tema.spec.ts` roda sem o compose (só o cabeçalho, via `vite preview`). Paleta escura aprovada por prints (delegada ao agente).
+
 ## 2026-12-01 — T-031e Logo do Achado
 - Web: símbolo (etiqueta com lupa) à mão e palavra "achado" em contornos (`scripts/gerar-logo.mjs`, opentype.js via npx), em `src/web/src/brand/`.
 - Quatro versões (claro, escuro, uma cor, ícone reduzido) e a prévia estática `previa.html`; teste garante que nenhum SVG usa `<text>` nem fonte.

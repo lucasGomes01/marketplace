@@ -2,7 +2,7 @@
 
 - **Serviço:** Web
 - **Depende de:** T-028
-- **Status:** todo
+- **Status:** done
 - **Triage:** ready-for-agent
 
 ## Objetivo
@@ -54,3 +54,4 @@ visita, lembra a escolha e não pisca ao carregar. Ao final, todas as telas já 
     sem o compose. Confere o tema no `readystatechange` "interactive", antes do módulo do app rodar.
   - Dependências novas: nenhuma nesta fatia. Como a T-031c (lucide) entrou antes do merge, o botão já usa
     `SunIcon`/`MoonIcon` do `lucide-react` em vez do SVG à mão.
+- 2026-12-01: paleta escura aprovada por prints claro/escuro (home, entrar, cadastro); o dono delegou essa aprovação ao agente.
