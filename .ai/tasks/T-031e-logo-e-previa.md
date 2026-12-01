@@ -33,8 +33,8 @@ aprovação do dono.** Nada é aplicado ao site aqui: isso é a T-031f.
 - 2026-12-01 (implementação): arquivos em `src/web/src/brand/`: `achado-claro.svg`, `achado-escuro.svg`,
   `achado-uma-cor.svg` (símbolo + palavra, 181 × 48) e `achado-icone.svg` (16 × 16). Prévia:
   `src/web/src/brand/previa.html` (abre direto do disco, sem servidor). Teste: `src/web/src/brand/logo.test.ts`.
-- Os três SVGs com palavra saem de `src/web/scripts/gerar-logo.mjs` (documentado no cabeçalho). Rodar de `src/web`:
-  `npx -y -p opentype.js@1.3.4 -p @fontsource/inter@5.2.8 node scripts/gerar-logo.mjs`. A fonte é o `.woff` peso 600
+- Os três SVGs com palavra saem de `src/web/scripts/generate-logo.mjs` (documentado no cabeçalho). Rodar de `src/web`:
+  `npx -y -p opentype.js@1.3.4 -p @fontsource/inter@5.2.8 node scripts/generate-logo.mjs`. A fonte é o `.woff` peso 600
   do `@fontsource/inter`; nada entra no `package.json`. Tracking −0,035 em, como no rascunho.
 - O símbolo (etiqueta, furo, aro e cabo da lupa; grade 48, inclinação de 35°) está escrito à mão no próprio script,
   porque as três versões com palavra o repetem; o ícone reduzido é um SVG à mão na grade de 16 px (bordas retas em
