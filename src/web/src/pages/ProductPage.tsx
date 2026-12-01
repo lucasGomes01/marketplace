@@ -7,7 +7,7 @@ import { AddToCartButton } from '../components/AddToCartButton'
 import { ChevronRightIcon, PackageIcon, ShieldCheckIcon, StoreIcon, TruckIcon } from 'lucide-react'
 import { ProductCard } from '../components/ProductCard'
 import { ProductImage } from '../components/ProductImage'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 type Load = { status: 'loading' } | { status: 'not-found' } | { status: 'error' } | { status: 'ready'; product: Product }
 
@@ -94,11 +94,11 @@ export function ProductPage() {
             {discount && product.originalPrice ? (
               <p className="price-box__original">
                 <span className="sr-only">De </span>
-                <s>{formatPrice(product.originalPrice, product.currency)}</s>
+                <s><Price amount={product.originalPrice} currency={product.currency} /></s>
                 <span className="price-box__discount">{discount}% OFF</span>
               </p>
             ) : null}
-            <p className="product-detail__price">{formatPrice(product.price, product.currency)}</p>
+            <p className="product-detail__price"><Price amount={product.price} currency={product.currency} /></p>
           </div>
 
           <ul className="perks">
