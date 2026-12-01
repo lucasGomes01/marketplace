@@ -42,7 +42,7 @@ export function AccountPage() {
 
       {!isSeller(user) ? (
         <BecomeSellerCallout
-          title="Quer vender no Marketplace?"
+          title="Quer vender no Achado?"
           description="Ative a venda na sua conta. Você continua comprando normalmente."
           onActivated={() => setActivated(true)}
         />

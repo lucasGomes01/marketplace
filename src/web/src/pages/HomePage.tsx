@@ -102,7 +102,7 @@ export function HomePage() {
             </section>
 
             <aside className="sell-box" aria-labelledby="sell-title">
-              <h2 id="sell-title">Venda no Marketplace</h2>
+              <h2 id="sell-title">Venda no Achado</h2>
               <ul>
                 <li>Anúncio com fotos, ficha técnica e preço promocional</li>
                 <li>Pedidos a despachar organizados por etapa</li>

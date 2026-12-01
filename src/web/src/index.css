@@ -205,12 +205,15 @@ img {
   flex-shrink: 0;
 }
 
-.brand__dot {
-  color: var(--brand);
+/* Logo do Achado (SVG 181 × 48): altura fixa, largura proporcional. */
+.brand__logo {
+  display: block;
+  height: 34px;
+  width: auto;
 }
 
-.site-header .brand__dot {
-  color: var(--brand-on-ink);
+.site-footer .brand__logo {
+  height: 30px;
 }
 
 .search {
