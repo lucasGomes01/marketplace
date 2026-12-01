@@ -2,7 +2,7 @@
 
 - **Serviço:** Web
 - **Depende de:** T-028
-- **Status:** todo
+- **Status:** done
 - **Triage:** ready-for-agent
 
 ## Objetivo

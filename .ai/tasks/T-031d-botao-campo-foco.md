@@ -45,3 +45,4 @@ só: botão primário, botão secundário e campo de formulário. Quem navega pe
 - Prints (login e novo anúncio, claro e escuro, foco no campo e no botão) tirados com `vite preview` e a API simulada
   pelo Playwright. No escuro o anel do botão primário tem a cor do próprio botão, mas o afastamento de 2 px o deixa
   separado e visível.
+- 2026-12-01: prints de login e novo anúncio, claro/escuro com foco, aprovados pelo agente com a aprovação delegada pelo dono.

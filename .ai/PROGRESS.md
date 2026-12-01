@@ -2,6 +2,12 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031d Botão, campo e foco visível (fecha a T-031)
+- Web: só as variantes `button--primary` e `button--secondary` no CSS e nas telas; desabilitado com cores próprias (sem `opacity`), contraste 4,5:1 nos dois temas.
+- Campo único `field__input` em todos os formulários; foco por `:focus-visible` com contorno cheio de 2 px em `--focus` (3:1), erro na borda `--danger`.
+- Testes em `src/theme/tokens.test.ts` (lendo CSS e `.tsx`). Prints de login e novo anúncio, claro/escuro com foco, aprovados pelo agente (delegação do dono).
+- Com as seis fatias (T-031a–f) prontas, a T-031 (fase B) está concluída.
+
 ## 2026-12-01 — T-031b Inter, preços, cantos e sombras
 - Web: Inter Variable empacotada (`@fontsource-variable/inter`, só o `woff2` latin, sem Google Fonts); texto base 15 px, títulos 700/650/600.
 - `components/Price.tsx` com `tabular-nums` em todas as telas com preço; nenhum `.tsx` fora dele chama `formatPrice`.
