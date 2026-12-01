@@ -96,7 +96,14 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-030b | ↳ Compradores, pedidos e envios de demo: envio em cada etapa, pedido com 2+ Lojas, Rejected determinístico | Infra | T-030a | done |
 | T-030c | ↳ Catálogo completo: 5–6 Lojas, ~80 produtos em 8–10 Departamentos, Categorias e Atributos no formato da T-029 | Infra | T-030a | done |
 | T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | done |
-| T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028 | todo |
+| T-032 | **Fotos do produto e Rascunho (fase C):** Product nasce Rascunho e é Publicado (≥ 1 Foto); upload pré-assinado no SeaweedFS, Variações pelo imgproxy em `/img/**`; seed, k6 e E2E pelo fluxo real — ADR-009 | Catalog + Gateway + Web + Infra | T-030, T-031 | todo |
+| T-032a | ↳ Uma Foto de ponta a ponta (bala traçadora, expand): compose (`seaweedfs`, `imgproxy`, `media-init`), upload + confirmação, `images` ao lado do `imageUrls`, `/img/**`, Capa no cartão, E2E sem GPS | Infra + Catalog + Gateway + Web | T-030, T-031 | todo |
+| T-032b | ↳ Rascunho e Publicar (≥ 1 Foto, só de ida): Rascunho invisível, recusado no Cart e na reserva; formulário → Fotos → Publicar; seed, k6 (`Host` forçado) e E2E criam → Foto → publicam | Catalog + Web + Infra | T-032a | todo |
+| T-032c | ↳ Regras das Fotos: limites (tipo, 10 MB, 600×600, 8) apagando o `tmp`, Foto repetida, remover, tornar Capa; tela com várias de uma vez e erro por arquivo | Catalog + Web | T-032b | todo |
+| T-032d | ↳ Descartar Rascunho (apaga as Fotos) e "Seus rascunhos" (`GET /products/mine?status=draft`) | Catalog + Web | T-032b | todo |
+| T-032e | ↳ Galeria na página do produto (`large` + miniaturas `thumb`, teclado) | Web | T-032a | todo |
+| T-032f | ↳ Contract: sai `imageUrls` (coluna, contrato, campo do formulário) e a pasta pública de fotos de demo; teste do seed pelo `/img/**` | Catalog + Web + Infra | T-032b, T-032e | todo |
+| T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028, T-032b | todo |
 | T-029b | **Telas:** menu de categorias da API, filtros com contagem na URL, ficha agrupada, campos do anúncio pelo esquema da Categoria | Web | T-029 | todo |
 | T-031 | **Identidade "Achado" e sistema visual (fase B):** logo, tokens claro/escuro com contraste AA, Inter, lucide, botão de tema; telas mudam só pelos tokens | Web | T-028 | done |
 | T-031a | ↳ Tema Claro/Escuro com as cores do Achado: tokens semânticos + contraste AA, botão no cabeçalho, sem piscar, E2E (bala traçadora) | Web | T-028 | done |
@@ -120,7 +127,7 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | I-11 | Dead-letter topic (`<tópico>.dlq`) para eventos inválidos, em vez de só registrar no log e pular | idea |
 | I-10 | Investigar falha intermitente dos testes de integração com a suíte inteira em paralelo (vários SQL Server + Kafka). Visto 2× em 2026-10-13, não reproduzido em 6 rodadas seguidas. O CI agora guarda os resultados detalhados quando falha | idea |
 | I-12 | Cache da vitrine (`GET /products`) — o teste de estresse (T-020) mostrou o Catalog como primeiro gargalo | done (T-021, em memória no gateway) |
-| I-13 | Imagens de produto (⚠️ **trocar o MinIO**: a edição comunitária foi encerrada em 2025–26; o mapa da I-17 propõe SeaweedFS + imgproxy): MinIO no compose (API S3; em produção S3 privado + CloudFront com OAC), upload direto do browser via presigned URL gerada pelo Catalog, `ImageKey` no `Product` (só a referência, nunca o binário), chaves imutáveis (`products/{id}/{hash}.webp`) com `Cache-Control: public, max-age=31536000, immutable`, thumbnails para a listagem e exibição no web. Imagem **não** passa pelo Gateway | idea |
+| I-13 | Imagens de produto → virou **T-032** (ADR-009: SeaweedFS + imgproxy). Texto original: (⚠️ **trocar o MinIO**: a edição comunitária foi encerrada em 2025–26; o mapa da I-17 propõe SeaweedFS + imgproxy): MinIO no compose (API S3; em produção S3 privado + CloudFront com OAC), upload direto do browser via presigned URL gerada pelo Catalog, `ImageKey` no `Product` (só a referência, nunca o binário), chaves imutáveis (`products/{id}/{hash}.webp`) com `Cache-Control: public, max-age=31536000, immutable`, thumbnails para a listagem e exibição no web. Imagem **não** passa pelo Gateway | virou **T-032** |
 | I-14 | Cancelamento do pedido/envio antes de `Shipped`, devolvendo o estoque no Catalog (evento) | idea |
 | I-15 | Código de rastreio da transportadora no envio `Shipped` | idea |
 | I-09 | Erros com **códigos** para o front traduzir sem regex. Já existem no `Result` (T-018) e saem em 401/404/409; falta expô-los no 400 de validação e usar no front | idea |

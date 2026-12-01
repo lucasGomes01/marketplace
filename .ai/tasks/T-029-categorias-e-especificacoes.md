@@ -1,7 +1,7 @@
 # T-029 — Categorias em árvore e especificações dinâmicas (backend)
 
 - **Serviço:** Catalog + Gateway
-- **Depende de:** T-028
+- **Depende de:** T-028, T-032b
 - **Status:** todo
 - **Triage:** needs-triage
 
@@ -40,4 +40,5 @@ anúncio e viram filtros da busca com contagem. Decisões em `.scratch/produto-r
 - A lista final de Categorias com atributos detalhados: acertada com os dados de demo (`issues/06`).
 
 ## Notas / decisões tomadas durante a tarefa
+- 2026-12-01 (fase C, T-032): os Atributos obrigatórios da Categoria são conferidos em `Product.Publish` (o produto nasce Rascunho), não no `Create`. Ver `.scratch/produto-real/issues/02` seção "Fase C".
 - ...
