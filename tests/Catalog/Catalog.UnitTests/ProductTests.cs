@@ -217,10 +217,22 @@ public class ProductTests
 
     [Theory]
     [InlineData("ftp://cdn.example.com/a.png")]
-    [InlineData("/imagens/a.png")]
+    [InlineData("imagens/a.png")]
+    [InlineData("/")]
+    [InlineData("//cdn.example.com/a.png")]
+    [InlineData("/\\cdn.example.com/a.png")]
     [InlineData("javascript:alert(1)")]
-    public void Image_must_be_an_absolute_http_url(string url) =>
+    public void Image_must_be_an_absolute_http_url_or_a_path_on_the_site(string url) =>
         AssertInvalid("imageUrls", () => CreateWith(new ProductDetails { ImageUrls = [url] }));
+
+    [Fact]
+    public void Image_can_be_a_path_on_the_site_itself()
+    {
+        // Fotos de demo servidas pela pasta pública do web até a fase C (T-030d).
+        var product = CreateWith(new ProductDetails { ImageUrls = ["/demo/fotos/bab-nb-ideapad3-1.webp"] });
+
+        Assert.Equal(["/demo/fotos/bab-nb-ideapad3-1.webp"], product.ImageUrls);
+    }
 
     [Fact]
     public void More_than_8_images_is_invalid() =>

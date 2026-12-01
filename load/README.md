@@ -71,3 +71,4 @@ No `compra`, o tempo até confirmar cresce sob carga (mediana 0,5 s → p95 4,6 
   antes/depois de uma mudança, não para prever produção.
 - Contas são criadas no `setup` (uma vez). Login a cada iteração mediria o hash de senha, que é lento de propósito.
 - Cada execução cria contas e produtos novos (sufixo único); a vitrine local acumula produtos "Carga …".
+  Depois de uma carga, `demo/seed-demo.sh --reset` volta a vitrine ao estado de demo (ver `demo/README.md`).

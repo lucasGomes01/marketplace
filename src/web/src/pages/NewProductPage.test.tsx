@@ -165,6 +165,29 @@ describe('NewProductPage', () => {
     expect(screen.getByLabelText('Preço (R$)')).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('explains a photo address the API refused with what the form accepts', async () => {
+    server.use(
+      http.post('/api/products', () =>
+        HttpResponse.json(
+          {
+            status: 400,
+            errors: { imageUrls: ['Image URLs must be absolute http(s) addresses or paths on the site.'] },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    const { user } = renderApp('/vender/novo', { loggedIn: true })
+
+    await fillForm(user)
+    await user.type(screen.getByLabelText('Endereço da foto 1'), `https://cdn.example.com/${'a'.repeat(500)}.webp`)
+    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+
+    expect(await screen.findByText(
+      'Endereço de foto inválido: use o endereço completo da imagem, começando com https://, com até 500 caracteres.',
+    )).toBeInTheDocument()
+  })
+
   it('is reachable from the header for logged in people', async () => {
     renderApp('/', { loggedIn: true })
 
