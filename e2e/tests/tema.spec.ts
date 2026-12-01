@@ -32,3 +32,9 @@ test('tema escuro escolhido continua escuro ao recarregar, já no primeiro carre
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await expect(page.getByRole('button', { name: 'Tema escuro' })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('a aba do navegador se chama Achado', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page).toHaveTitle(/Achado/)
+})

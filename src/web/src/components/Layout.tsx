@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
 import { isSeller } from '../api/users'
 import { useAuth } from '../auth/context'
+import { Logo } from '../brand/Logo'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
 import { ShoppingCartIcon, UserIcon } from 'lucide-react'
@@ -37,10 +38,7 @@ export function Layout() {
         <div className="site-header__bar">
           <div className="container site-header__inner">
             <Link to="/" className="brand">
-              <span className="brand__name">Marketplace</span>
-              <span className="brand__dot" aria-hidden="true">
-                .
-              </span>
+              <Logo fundo="escuro" className="brand__logo" />
             </Link>
 
             <SearchBar />
@@ -134,10 +132,7 @@ function SiteFooter() {
         <div className="site-footer__columns">
           <div className="site-footer__about">
             <Link to="/" className="brand">
-              <span>Marketplace</span>
-              <span className="brand__dot" aria-hidden="true">
-                .
-              </span>
+              <Logo className="brand__logo" />
             </Link>
             <p className="muted">
               Compre e venda direto de quem faz. Produtos novos, usados e recondicionados de vendedores de todo o
@@ -169,7 +164,7 @@ function SiteFooter() {
           </nav>
         </div>
 
-        <p className="site-footer__legal">© {CURRENT_YEAR} Marketplace · Projeto de estudo, sem vendas reais.</p>
+        <p className="site-footer__legal">© {CURRENT_YEAR} Achado · Projeto de estudo, sem vendas reais.</p>
       </div>
     </footer>
   )
