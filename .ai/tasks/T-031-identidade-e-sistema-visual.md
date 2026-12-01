@@ -128,3 +128,11 @@ abre claro na primeira visita e lembra a escolha, sem piscar ao carregar. Os doi
 - 2026-12-01 (`/to-spec`): seams de teste confirmados com o dono — app inteiro no Vitest (principal), tokens como
   dados (contraste + cor fixa + arquivos do kit) e um único E2E (tema persiste sem piscar + título). Spec completa;
   triagem `ready-for-agent`.
+- 2026-12-01 (revisão de código da fase B, branch `fix/T-031-review`): identificadores e títulos de teste em inglês
+  (prop `fundo` do `Logo` → `background`; geradores renomeados para `scripts/generate-logo.mjs` e
+  `scripts/generate-icons.mjs`; `marca.test.tsx` → `brand.test.tsx`); testes de preço e de marca olham o que a pessoa
+  vê (sem conferir classe, nome de arquivo nem grep no código); transições do botão e do cartão usam
+  `--theme-transition` e somem com `prefers-reduced-motion` (teste reprova tempo literal); sombras do escuro baixadas
+  para opacidade 0,16–0,24 e testadas nos dois temas (limites justificados no `tokens.test.ts`); um só hook
+  `useTheme` (em `theme.ts`) para botão e logo, sem aplicar o tema duas vezes; largura/altura do logo vêm do
+  `logoSize.ts` emitido pelo gerador (teste confere com o `viewBox`); `sizes` do `.ico` = `16x16 32x32 48x48`.
