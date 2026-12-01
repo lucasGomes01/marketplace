@@ -11,7 +11,7 @@
  * e2e/ (nada novo no package.json do web). Rodar de src/web, com as dependências do e2e instaladas
  * (`cd ../../e2e && npm ci && npx playwright install chromium`):
  *
- *   node scripts/gerar-icones.mjs
+ *   node scripts/generate-icons.mjs
  */
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -26,7 +26,7 @@ const require = createRequire(resolve(web, '../../e2e/package.json'))
 const { chromium } = require('@playwright/test')
 
 /** Petróleo da marca (o mesmo --brand do tema claro). */
-const PETROLEO = '#0B5C6B'
+const PETROL = '#0B5C6B'
 
 // Só o desenho do ícone (sem <title>, comentários nem tamanho fixo), para reusar dentro de outro SVG.
 const iconSvg = readFileSync(iconSvgPath, 'utf8')
@@ -39,7 +39,7 @@ const faviconSvg = (size) =>
 /** Etiqueta centrada sobre um quadrado petróleo, com margem para a área segura dos ícones de app. */
 const appIconSvg = (size) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 24 24" width="${size}" height="${size}">` +
-  `<rect x="-4" y="-4" width="24" height="24" fill="${PETROLEO}"/>${iconShapes}</svg>`
+  `<rect x="-4" y="-4" width="24" height="24" fill="${PETROL}"/>${iconShapes}</svg>`
 
 async function renderPng(browser, svg, size) {
   const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 })

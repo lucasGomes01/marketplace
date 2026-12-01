@@ -106,9 +106,9 @@
   --on-ink: #e6e8eb;
   --on-ink-muted: #b4bac2;
   --ink-hover: rgb(255 255 255 / 0.08);
-  --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.5);
+  --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.16);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.24);
 
   color-scheme: dark;
 }
@@ -541,7 +541,8 @@ img {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.1s, border-color 0.1s;
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--theme-transition);
 }
 
 /*
@@ -1151,7 +1152,8 @@ select.field__input {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
-  transition: box-shadow 0.12s;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--theme-transition);
 }
 
 .product-card:hover {

@@ -27,8 +27,8 @@ function systemPrefersDark() {
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('tema claro/escuro', () => {
-  it('a primeira visita abre clara, mesmo com o sistema no escuro', async () => {
+describe('light/dark theme', () => {
+  it('the first visit opens light, even with the system in dark mode', async () => {
     systemPrefersDark()
     renderApp('/')
 
@@ -36,7 +36,7 @@ describe('tema claro/escuro', () => {
     expect(theme()).toBe('light')
   })
 
-  it('o botão do cabeçalho liga o tema escuro e diz que está ativo', async () => {
+  it('the header button turns the dark theme on and says it is active', async () => {
     const { user } = renderApp('/')
 
     await user.click(await screen.findByRole('button', { name: 'Tema escuro' }))
@@ -45,7 +45,7 @@ describe('tema claro/escuro', () => {
     expect(themeButton()).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('lembra a escolha: a próxima visita já começa no tema escolhido', async () => {
+  it('remembers the choice: the next visit starts in the chosen theme', async () => {
     const first = renderApp('/')
     await first.user.click(await screen.findByRole('button', { name: 'Tema escuro' }))
 

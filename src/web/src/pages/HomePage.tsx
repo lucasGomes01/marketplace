@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { BoxIcon, ChevronRightIcon, FunnelIcon, SearchIcon } from 'lucide-react'
 import { productsApi, type Page, type Product, type ProductCondition, type ProductFilter, type ProductSort } from '../api/products'
 import { useAuth } from '../auth/context'
 import { CATEGORIES, CONDITIONS, categoryLabel } from '../catalog/categories'
-import { BoxIcon, ChevronRightIcon, FunnelIcon, SearchIcon } from 'lucide-react'
 import { ProductCard } from '../components/ProductCard'
 import { parsePrice } from '../utils/money'
 

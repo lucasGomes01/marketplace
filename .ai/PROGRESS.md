@@ -18,8 +18,8 @@
 - Web: `brand/Logo.tsx` põe o logo da T-031e no cabeçalho (versão de fundo escuro fixa: a faixa é grafite nos dois
   temas) e no rodapé (segue o tema); "Marketplace" → "Achado" em todo texto visível.
 - Kit em `public/`: `favicon.svg`/`.ico`, `apple-touch-icon.png` (180), ícones 192/512, `manifest.webmanifest`,
-  `theme-color` `#1b1f24`; gerador `scripts/gerar-icones.mjs` (Chromium do Playwright do `e2e/`).
-- Testes: `marca.test.tsx`, `kit.test.ts` e E2E "a aba do navegador se chama Achado". Logo fixo no cabeçalho aceito
+  `theme-color` `#1b1f24`; gerador `scripts/generate-icons.mjs` (Chromium do Playwright do `e2e/`).
+- Testes: `brand.test.tsx`, `kit.test.ts` e E2E "a aba do navegador se chama Achado". Logo fixo no cabeçalho aceito
   pelo agente com aprovação delegada pelo dono.
 
 ## 2026-12-01 — T-031a Tema claro/escuro
@@ -29,7 +29,7 @@
 - E2E `e2e/tests/tema.spec.ts` roda sem o compose (só o cabeçalho, via `vite preview`). Paleta escura aprovada por prints (delegada ao agente).
 
 ## 2026-12-01 — T-031e Logo do Achado
-- Web: símbolo (etiqueta com lupa) à mão e palavra "achado" em contornos (`scripts/gerar-logo.mjs`, opentype.js via npx), em `src/web/src/brand/`.
+- Web: símbolo (etiqueta com lupa) à mão e palavra "achado" em contornos (`scripts/generate-logo.mjs`, opentype.js via npx), em `src/web/src/brand/`.
 - Quatro versões (claro, escuro, uma cor, ícone reduzido) e a prévia estática `previa.html`; teste garante que nenhum SVG usa `<text>` nem fonte.
 - Dono aprovou a prévia sem ajustes. Aplicação no site fica na T-031f.
 

@@ -1,10 +1,10 @@
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { ShoppingCartIcon, UserIcon } from 'lucide-react'
 import { isSeller } from '../api/users'
 import { useAuth } from '../auth/context'
 import { Logo } from '../brand/Logo'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
-import { ShoppingCartIcon, UserIcon } from 'lucide-react'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { SearchBar } from './SearchBar'
 
@@ -38,7 +38,7 @@ export function Layout() {
         <div className="site-header__bar">
           <div className="container site-header__inner">
             <Link to="/" className="brand">
-              <Logo fundo="escuro" className="brand__logo" />
+              <Logo background="dark" className="brand__logo" />
             </Link>
 
             <SearchBar />
