@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Icon } from './Icon'
+import { ImageIcon } from 'lucide-react'
 
 /**
  * Foto do produto ou, sem foto (ou se o endereço falhar), um espaço neutro com "Sem foto".
@@ -12,7 +12,7 @@ export function ProductImage({ src, alt = '', className }: { src?: string; alt?:
   if (!src || failedSrc === src) {
     return (
       <div className={`${classes} product-image--placeholder`} aria-hidden="true">
-        <Icon name="image" size={28} />
+        <ImageIcon size={28} />
         <span>Sem foto</span>
       </div>
     )
