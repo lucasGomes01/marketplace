@@ -9,7 +9,7 @@ const header = () => screen.getByRole('banner')
 const visibleToScreenReaders = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('svg')).filter((svg) => !svg.closest('[aria-hidden="true"]'))
 
-describe('Ícones', () => {
+describe('Icons', () => {
   it('names the icon-only header links and buttons (account, cart, search)', async () => {
     renderApp('/', { loggedIn: true })
 

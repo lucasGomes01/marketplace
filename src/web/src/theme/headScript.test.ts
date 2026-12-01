@@ -13,8 +13,8 @@ function runHeadScript() {
   new Function(inline[0])()
 }
 
-describe('script de tema no <head>', () => {
-  it('abre no tema escuro quando ele foi escolhido antes', () => {
+describe('theme script in the <head>', () => {
+  it('opens in the dark theme when it was chosen before', () => {
     localStorage.setItem('theme', 'dark')
 
     runHeadScript()
@@ -22,13 +22,13 @@ describe('script de tema no <head>', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
-  it('abre claro quando não há escolha gravada', () => {
+  it('opens light when no choice was saved', () => {
     runHeadScript()
 
     expect(document.documentElement.dataset.theme).toBe('light')
   })
 
-  it('vem antes do app no documento', () => {
+  it('comes before the app in the document', () => {
     expect(html.indexOf('<script>')).toBeLessThan(html.indexOf('src="/src/main.tsx"'))
   })
 })
