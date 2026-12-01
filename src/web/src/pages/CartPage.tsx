@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { cartErrorMessage, checkoutErrorMessage } from '../api/cart'
 import { useCart } from '../cart/context'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 export function CartPage() {
   const { cart, changeQuantity, remove, checkout } = useCart()
@@ -80,7 +80,7 @@ export function CartPage() {
                   <Link to={`/produtos/${item.productId}`} className="cart-item__name">
                     {item.productName}
                   </Link>
-                  <span className="muted">{formatPrice(item.unitPrice, item.currency)} cada</span>
+                  <span className="muted"><Price amount={item.unitPrice} currency={item.currency} /> cada</span>
                 </div>
                 <div className="quantity" aria-label={`Quantidade de ${item.productName}`}>
                   <button
@@ -105,7 +105,7 @@ export function CartPage() {
                     +
                   </button>
                 </div>
-                <strong className="cart-item__subtotal">{formatPrice(item.subtotal, item.currency)}</strong>
+                <strong className="cart-item__subtotal"><Price amount={item.subtotal} currency={item.currency} /></strong>
                 <button
                   type="button"
                   className="link-button"
@@ -122,7 +122,7 @@ export function CartPage() {
         <aside className="cart__summary panel" aria-label="Resumo do pedido">
           <p className="cart__count">{cart.totalQuantity === 1 ? '1 item' : `${cart.totalQuantity} itens`}</p>
           <p className="cart__total">
-            Total <strong data-testid="cart-total">{formatPrice(cart.total, cart.currency)}</strong>
+            Total <strong data-testid="cart-total"><Price amount={cart.total} currency={cart.currency} /></strong>
           </p>
           <button
             type="button"

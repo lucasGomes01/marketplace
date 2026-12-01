@@ -6,7 +6,7 @@ import { useAuth } from '../auth/context'
 import { BecomeSellerCallout } from '../components/BecomeSellerCallout'
 import { ShipmentStatusBadge } from '../components/ShipmentStatusBadge'
 import { formatDate, shortOrderId } from '../utils/dates'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 /** "Pedidos a despachar": o vendedor leva cada envio dele de "aguardando separação" até "enviado". */
 export function ShipmentsPage() {
@@ -179,7 +179,7 @@ function ShipmentCard({ shipment, busy, disabled, onAdvance }: CardProps) {
         ))}
       </ul>
       <div className="shipment__footer">
-        <strong>{formatPrice(shipment.total, shipment.currency)}</strong>
+        <strong><Price amount={shipment.total} currency={shipment.currency} /></strong>
         {next ? (
           <button
             type="button"

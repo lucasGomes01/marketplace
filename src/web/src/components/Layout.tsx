@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { ShoppingCartIcon, UserIcon } from 'lucide-react'
 import { isSeller } from '../api/users'
 import { useAuth } from '../auth/context'
+import { Logo } from '../brand/Logo'
 import { useCart } from '../cart/context'
 import { CATEGORIES } from '../catalog/categories'
-import { Icon } from './Icon'
+import { ThemeToggle } from '../theme/ThemeToggle'
 import { SearchBar } from './SearchBar'
 
 /** Categorias com atalho na barra abaixo do cabeçalho (as demais ficam nos filtros da vitrine). */
@@ -36,10 +38,7 @@ export function Layout() {
         <div className="site-header__bar">
           <div className="container site-header__inner">
             <Link to="/" className="brand">
-              <span className="brand__name">Marketplace</span>
-              <span className="brand__dot" aria-hidden="true">
-                .
-              </span>
+              <Logo background="dark" className="brand__logo" />
             </Link>
 
             <SearchBar />
@@ -58,15 +57,21 @@ export function Layout() {
                   <NavLink to="/pedidos" className="site-nav__link">
                     Pedidos
                   </NavLink>
-                  <NavLink to="/minha-conta" className="site-nav__user" title={state.user.name}>
-                    <Icon name="user" size={18} />
+                  {/* No celular só o ícone aparece: o aria-label garante o nome; o nome da pessoa vai junto. */}
+                  <NavLink
+                    to="/minha-conta"
+                    className="site-nav__user"
+                    title={state.user.name}
+                    aria-label={`Minha conta (${state.user.name})`}
+                  >
+                    <UserIcon size={18} />
                     <span className="site-nav__user-name">{state.user.name}</span>
                   </NavLink>
-                  <button type="button" className="button button--ghost button--small" onClick={handleLogout}>
+                  <button type="button" className="button button--secondary button--small" onClick={handleLogout}>
                     Sair
                   </button>
                   <NavLink to="/carrinho" className="site-nav__cart" aria-label={`Carrinho (${count})`}>
-                    <Icon name="cart" size={22} />
+                    <ShoppingCartIcon size={22} />
                     <span className="site-nav__cart-label">Carrinho</span>
                     <span className="site-nav__cart-count" aria-hidden="true">
                       {count}
@@ -75,7 +80,7 @@ export function Layout() {
                 </>
               ) : state.status === 'anonymous' ? (
                 <>
-                  <NavLink to="/entrar" className="button button--ghost button--small">
+                  <NavLink to="/entrar" className="button button--secondary button--small">
                     Entrar
                   </NavLink>
                   <NavLink to="/cadastro" className="button button--primary button--small">
@@ -84,6 +89,8 @@ export function Layout() {
                 </>
               ) : null}
             </nav>
+
+            <ThemeToggle />
           </div>
         </div>
 
@@ -125,10 +132,7 @@ function SiteFooter() {
         <div className="site-footer__columns">
           <div className="site-footer__about">
             <Link to="/" className="brand">
-              <span>Marketplace</span>
-              <span className="brand__dot" aria-hidden="true">
-                .
-              </span>
+              <Logo className="brand__logo" />
             </Link>
             <p className="muted">
               Compre e venda direto de quem faz. Produtos novos, usados e recondicionados de vendedores de todo o
@@ -160,7 +164,7 @@ function SiteFooter() {
           </nav>
         </div>
 
-        <p className="site-footer__legal">© {CURRENT_YEAR} Marketplace · Projeto de estudo, sem vendas reais.</p>
+        <p className="site-footer__legal">© {CURRENT_YEAR} Achado · Projeto de estudo, sem vendas reais.</p>
       </div>
     </footer>
   )

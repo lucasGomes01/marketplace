@@ -2,6 +2,43 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-031d Botão, campo e foco visível (fecha a T-031)
+- Web: só as variantes `button--primary` e `button--secondary` no CSS e nas telas; desabilitado com cores próprias (sem `opacity`), contraste 4,5:1 nos dois temas.
+- Campo único `field__input` em todos os formulários; foco por `:focus-visible` com contorno cheio de 2 px em `--focus` (3:1), erro na borda `--danger`.
+- Testes em `src/theme/tokens.test.ts` (lendo CSS e `.tsx`). Prints de login e novo anúncio, claro/escuro com foco, aprovados pelo agente (delegação do dono).
+- Com as seis fatias (T-031a–f) prontas, a T-031 (fase B) está concluída.
+
+## 2026-12-01 — T-031b Inter, preços, cantos e sombras
+- Web: Inter Variable empacotada (`@fontsource-variable/inter`, só o `woff2` latin, sem Google Fonts); texto base 15 px, títulos 700/650/600.
+- `components/Price.tsx` com `tabular-nums` em todas as telas com preço; nenhum `.tsx` fora dele chama `formatPrice`.
+- Tokens: cantos 8/6 px (+ `--radius-round` só no contador do carrinho), sombras ≤ 0,08 / 8 px, escala `--space-1…16`
+  (múltiplos de 4 px, ainda sem uso — migração na fase I). Testes em `tokens.test.ts` e `Price.test.tsx`.
+
+## 2026-12-01 — T-031f Marca no site
+- Web: `brand/Logo.tsx` põe o logo da T-031e no cabeçalho (versão de fundo escuro fixa: a faixa é grafite nos dois
+  temas) e no rodapé (segue o tema); "Marketplace" → "Achado" em todo texto visível.
+- Kit em `public/`: `favicon.svg`/`.ico`, `apple-touch-icon.png` (180), ícones 192/512, `manifest.webmanifest`,
+  `theme-color` `#1b1f24`; gerador `scripts/generate-icons.mjs` (Chromium do Playwright do `e2e/`).
+- Testes: `brand.test.tsx`, `kit.test.ts` e E2E "a aba do navegador se chama Achado". Logo fixo no cabeçalho aceito
+  pelo agente com aprovação delegada pelo dono.
+
+## 2026-12-01 — T-031a Tema claro/escuro
+- Web: tokens semânticos do Achado em `src/index.css`, claro em `:root` e escuro sob `:root[data-theme='dark']` (petróleo `#4FB8C9`); nenhuma cor literal fora deles, contraste AA testado em `tokens.test.ts`.
+- Script no `<head>` aplica o tema gravado antes da primeira pintura; `ThemeToggle` no cabeçalho (sol/lua do lucide, `aria-pressed`). Primeira visita sempre clara.
+- `border-strong` do claro escureceu para `#7F8790` (3:1); selos em âmbar (% OFF, contador do carrinho) sempre com texto grafite.
+- E2E `e2e/tests/tema.spec.ts` roda sem o compose (só o cabeçalho, via `vite preview`). Paleta escura aprovada por prints (delegada ao agente).
+
+## 2026-12-01 — T-031e Logo do Achado
+- Web: símbolo (etiqueta com lupa) à mão e palavra "achado" em contornos (`scripts/generate-logo.mjs`, opentype.js via npx), em `src/web/src/brand/`.
+- Quatro versões (claro, escuro, uma cor, ícone reduzido) e a prévia estática `previa.html`; teste garante que nenhum SVG usa `<text>` nem fonte.
+- Dono aprovou a prévia sem ajustes. Aplicação no site fica na T-031f.
+
+## 2026-12-01 — T-031c Ícones lucide
+- Web: os 17 ícones feitos à mão (`Icon.tsx`, removido) viraram `lucide-react` 1.85, traço padrão e tamanho em cada uso.
+- Ícones decorativos ficam fora do leitor de tela (`aria-hidden` do lucide); o link da conta no cabeçalho ganhou nome acessível.
+- Testes em `Icons.test.tsx` (nomes dos botões só de ícone, nenhum `svg` visível ao leitor de tela).
+- Pendente: ícones sol/lua no botão de tema quando a T-031a entrar na branch de integração.
+
 ## 2026-11-29 — T-030 revisão da fase A (T-030 e T-030d done)
 - 5 fotos do Pexels aprovadas baixadas pelo CDN (113/113, 12,5 MB); seed retoma pedido a pedido (casa por itens, avança
   envios a meio caminho, `!` para o que não dá para refazer); limpezas no loader/api/seeder; Catalog pina "/" recusado

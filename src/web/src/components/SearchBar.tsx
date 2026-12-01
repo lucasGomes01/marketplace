@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Icon } from './Icon'
+import { SearchIcon } from 'lucide-react'
 
 /** Busca do cabeçalho: leva para a vitrine com `?busca=`, mantendo a categoria escolhida. */
 export function SearchBar() {
@@ -38,7 +38,7 @@ export function SearchBar() {
         onChange={(e) => setDraft({ source: current, text: e.target.value })}
       />
       <button type="submit" className="search__button" aria-label="Buscar">
-        <Icon name="search" />
+        <SearchIcon size={20} />
       </button>
     </form>
   )

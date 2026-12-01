@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { ChevronRightIcon, PackageIcon, ShieldCheckIcon, StoreIcon, TruckIcon } from 'lucide-react'
 import { ApiError } from '../api/client'
 import { discountPercent, productsApi, stockLabel, type Product } from '../api/products'
 import { categoryLabel, conditionLabel } from '../catalog/categories'
 import { AddToCartButton } from '../components/AddToCartButton'
-import { Icon } from '../components/Icon'
 import { ProductCard } from '../components/ProductCard'
 import { ProductImage } from '../components/ProductImage'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 type Load = { status: 'loading' } | { status: 'not-found' } | { status: 'error' } | { status: 'ready'; product: Product }
 
@@ -64,11 +64,11 @@ export function ProductPage() {
         <Link to="/">Início</Link>
         {category ? (
           <>
-            <Icon name="chevronRight" size={14} />
+            <ChevronRightIcon size={14} />
             <Link to={`/?categoria=${product.category}`}>{category}</Link>
           </>
         ) : null}
-        <Icon name="chevronRight" size={14} />
+        <ChevronRightIcon size={14} />
         <span aria-current="page" className="breadcrumb__current">
           {product.name}
         </span>
@@ -94,31 +94,31 @@ export function ProductPage() {
             {discount && product.originalPrice ? (
               <p className="price-box__original">
                 <span className="sr-only">De </span>
-                <s>{formatPrice(product.originalPrice, product.currency)}</s>
+                <s><Price amount={product.originalPrice} currency={product.currency} /></s>
                 <span className="price-box__discount">{discount}% OFF</span>
               </p>
             ) : null}
-            <p className="product-detail__price">{formatPrice(product.price, product.currency)}</p>
+            <p className="product-detail__price"><Price amount={product.price} currency={product.currency} /></p>
           </div>
 
           <ul className="perks">
             {product.freeShipping ? (
               <li className="perks__item perks__item--success">
-                <Icon name="truck" size={18} /> <strong>Frete grátis</strong>
+                <TruckIcon size={18} /> <strong>Frete grátis</strong>
               </li>
             ) : (
               <li className="perks__item">
-                <Icon name="truck" size={18} /> Enviado pelo vendedor, com cada etapa acompanhada
+                <TruckIcon size={18} /> Enviado pelo vendedor, com cada etapa acompanhada
               </li>
             )}
             <li className="perks__item">
-              <Icon name="shield" size={18} />
+              <ShieldCheckIcon size={18} />
               {product.warrantyMonths
                 ? `Garantia de ${product.warrantyMonths} ${product.warrantyMonths === 1 ? 'mês' : 'meses'} do vendedor`
                 : 'Estoque reservado ao confirmar o pedido'}
             </li>
             <li className="perks__item">
-              <Icon name="package" size={18} />
+              <PackageIcon size={18} />
               <span className={`product-card__stock${product.stock <= 3 ? ' product-card__stock--low' : ''}`}>
                 {stockLabel(product.stock)}
               </span>
@@ -128,7 +128,7 @@ export function ProductPage() {
           <AddToCartButton product={product} />
 
           <div className="seller-box">
-            <Icon name="store" size={22} />
+            <StoreIcon size={22} />
             <p>
               <strong>Vendido e enviado por um vendedor parceiro</strong>
               <span className="muted">Acompanhe cada etapa da entrega em “Pedidos”.</span>

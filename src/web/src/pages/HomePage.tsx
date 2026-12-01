@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { BoxIcon, ChevronRightIcon, FunnelIcon, SearchIcon } from 'lucide-react'
 import { productsApi, type Page, type Product, type ProductCondition, type ProductFilter, type ProductSort } from '../api/products'
 import { useAuth } from '../auth/context'
 import { CATEGORIES, CONDITIONS, categoryLabel } from '../catalog/categories'
-import { Icon } from '../components/Icon'
 import { ProductCard } from '../components/ProductCard'
 import { parsePrice } from '../utils/money'
 
@@ -102,13 +102,13 @@ export function HomePage() {
             </section>
 
             <aside className="sell-box" aria-labelledby="sell-title">
-              <h2 id="sell-title">Venda no Marketplace</h2>
+              <h2 id="sell-title">Venda no Achado</h2>
               <ul>
                 <li>Anúncio com fotos, ficha técnica e preço promocional</li>
                 <li>Pedidos a despachar organizados por etapa</li>
                 <li>Mesma conta para comprar e vender</li>
               </ul>
-              <Link to="/vender/novo" className="button">
+              <Link to="/vender/novo" className="button button--primary">
                 Começar a anunciar
               </Link>
             </aside>
@@ -133,7 +133,7 @@ export function HomePage() {
       ) : (
         <nav className="breadcrumb" aria-label="Você está em">
           <Link to="/">Início</Link>
-          <Icon name="chevronRight" size={14} />
+          <ChevronRightIcon size={14} />
           <span aria-current="page">{title}</span>
         </nav>
       )}
@@ -205,8 +205,8 @@ function Filters({
 
   return (
     <aside className={`filters${open ? ' filters--open' : ''}`} aria-label="Filtros">
-      <button type="button" className="button button--ghost filters__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="filter" size={18} /> Filtros
+      <button type="button" className="button button--secondary filters__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <FunnelIcon size={18} /> Filtros
       </button>
 
       <div className="filters__body">
@@ -273,7 +273,7 @@ function Filters({
               aria-label="Preço máximo"
               defaultValue={filter.maxPrice ?? ''}
             />
-            <button type="submit" className="button button--ghost button--small">
+            <button type="submit" className="button button--secondary button--small">
               Aplicar
             </button>
           </form>
@@ -290,7 +290,7 @@ function Filters({
         {filtered ? (
           <button
             type="button"
-            className="button button--ghost button--block"
+            className="button button--secondary button--block"
             onClick={() => update({ busca: null, categoria: null, condicao: null, min: null, max: null, frete: null })}
           >
             Limpar filtros
@@ -333,15 +333,15 @@ function Catalog({
   if (totalCount === 0) {
     return filtered ? (
       <div className="empty-state">
-        <Icon name="search" size={32} />
+        <SearchIcon size={32} />
         <p>Nenhum produto encontrado com esses filtros.</p>
-        <Link to="/" className="button button--ghost">
+        <Link to="/" className="button button--secondary">
           Ver todos os produtos
         </Link>
       </div>
     ) : (
       <div className="empty-state">
-        <Icon name="box" size={32} />
+        <BoxIcon size={32} />
         <p>Nenhum produto à venda ainda.</p>
         <Link to="/vender/novo" className="button button--primary">
           Anunciar um produto
@@ -372,7 +372,7 @@ function Catalog({
       {totalPages > 1 ? (
         <nav className="pagination" aria-label="Paginação">
           {page > 1 ? (
-            <Link to={pageLink(page - 1)} className="button button--ghost">
+            <Link to={pageLink(page - 1)} className="button button--secondary">
               Anterior
             </Link>
           ) : (
@@ -382,7 +382,7 @@ function Catalog({
             Página {page} de {totalPages}
           </span>
           {page < totalPages ? (
-            <Link to={pageLink(page + 1)} className="button button--ghost">
+            <Link to={pageLink(page + 1)} className="button button--secondary">
               Próxima
             </Link>
           ) : (

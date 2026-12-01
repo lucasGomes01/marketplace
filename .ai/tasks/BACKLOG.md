@@ -98,6 +98,13 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | done |
 | T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028 | todo |
 | T-029b | **Telas:** menu de categorias da API, filtros com contagem na URL, ficha agrupada, campos do anúncio pelo esquema da Categoria | Web | T-029 | todo |
+| T-031 | **Identidade "Achado" e sistema visual (fase B):** logo, tokens claro/escuro com contraste AA, Inter, lucide, botão de tema; telas mudam só pelos tokens | Web | T-028 | done |
+| T-031a | ↳ Tema Claro/Escuro com as cores do Achado: tokens semânticos + contraste AA, botão no cabeçalho, sem piscar, E2E (bala traçadora) | Web | T-028 | done |
+| T-031b | ↳ Inter sem Google Fonts, preços com `tabular-nums`, cantos, sombras e escala de 4 px em tokens | Web | T-031a | done |
+| T-031c | ↳ Ícones `lucide-react` no lugar dos feitos à mão, com nomes acessíveis | Web | T-028 | done |
+| T-031d | ↳ Um botão primário, um secundário, um campo e foco visível em todas as telas | Web | T-031a | done |
+| T-031e | ↳ Logo: símbolo à mão + palavra em contornos, 4 versões, página de prévia aprovada pelo dono | Web | T-028 | done |
+| T-031f | ↳ Marca no site: logo no cabeçalho por tema, favicon/ícone 180/manifest, "Marketplace" → "Achado" no que o usuário vê | Web | T-031a, T-031e | done |
 
 ## Ideias (pós-MVP)
 | ID | Ideia | Status |

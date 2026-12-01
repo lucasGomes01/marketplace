@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { discountPercent, stockLabel, type Product } from '../api/products'
 import { conditionLabel } from '../catalog/categories'
-import { formatPrice } from '../utils/money'
+import { Price } from './Price'
 import { ProductImage } from './ProductImage'
 
 interface ProductCardProps {
@@ -35,11 +35,13 @@ export function ProductCard({ product, compact = false, preview = false }: Produ
         {discount && product.originalPrice ? (
           <p className="product-card__original">
             <span className="sr-only">De </span>
-            <s>{formatPrice(product.originalPrice, product.currency)}</s>
+            <s>
+              <Price amount={product.originalPrice} currency={product.currency} />
+            </s>
           </p>
         ) : null}
         <p className="product-card__price">
-          {formatPrice(product.price, product.currency)}
+          <Price amount={product.price} currency={product.currency} />
           {discount ? <span className="product-card__discount">{discount}% OFF</span> : null}
         </p>
         {!compact && product.freeShipping ? <p className="product-card__shipping">Frete grátis</p> : null}

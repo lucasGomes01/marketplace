@@ -7,7 +7,7 @@ import { OrderStatusBadge } from '../components/OrderStatusBadge'
 import { ShipmentStatusBadge } from '../components/ShipmentStatusBadge'
 import { ShipmentTimeline } from '../components/ShipmentTimeline'
 import { formatDateTime, shortOrderId as shortId } from '../utils/dates'
-import { formatPrice } from '../utils/money'
+import { Price } from '../components/Price'
 
 /**
  * waiting = o pedido ainda não existe na API (o checkout é assíncrono); polling = ainda vamos consultar de novo.
@@ -113,16 +113,16 @@ export function OrderPage() {
                   {item.productName}
                 </Link>
                 <span className="muted">
-                  {item.quantity} × {formatPrice(item.unitPrice, item.currency)}
+                  {item.quantity} × <Price amount={item.unitPrice} currency={item.currency} />
                 </span>
-                <strong className="order-item__subtotal">{formatPrice(item.subtotal, item.currency)}</strong>
+                <strong className="order-item__subtotal"><Price amount={item.subtotal} currency={item.currency} /></strong>
               </li>
             ))}
           </ul>
           <aside className="order__summary panel" aria-label="Resumo do pedido">
             <p className="muted">Feito em {formatDateTime(order.createdAt)}</p>
             <p className="cart__total">
-              Total <strong data-testid="order-total">{formatPrice(order.total, order.currency)}</strong>
+              Total <strong data-testid="order-total"><Price amount={order.total} currency={order.currency} /></strong>
             </p>
           </aside>
         </div>
