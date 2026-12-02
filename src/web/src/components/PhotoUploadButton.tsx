@@ -1,22 +1,20 @@
 import { useState, type ChangeEvent } from 'react'
 import { ImagePlusIcon } from 'lucide-react'
-import { productsApi, type Product, type ProductImage } from '../api/products'
-import { useAuth } from '../auth/context'
+import { productsApi, type ProductImage } from '../api/products'
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error' }
 
-/**
- * "Enviar foto" para o vendedor dono do produto: o arquivo vai direto do navegador para o storage (ADR-009).
- * Para os outros, não aparece.
- */
-export function PhotoUploadButton({ product, onUploaded }: { product: Product; onUploaded: (photo: ProductImage) => void }) {
-  const { state } = useAuth()
+/** "Enviar foto" do Rascunho: o arquivo vai direto do navegador para o storage (ADR-009). */
+export function PhotoUploadButton({
+  productId,
+  token,
+  onUploaded,
+}: {
+  productId: string
+  token: string
+  onUploaded: (photo: ProductImage) => void
+}) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
-
-  if (state.status !== 'authenticated' || state.user.id !== product.sellerId) {
-    return null
-  }
-  const { token } = state
 
   async function send(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
@@ -26,7 +24,7 @@ export function PhotoUploadButton({ product, onUploaded }: { product: Product; o
     }
     setStatus({ kind: 'sending' })
     try {
-      const photo = await productsApi.uploadPhoto(product.id, file, token)
+      const photo = await productsApi.uploadPhoto(productId, file, token)
       setStatus({ kind: 'sent' })
       onUploaded(photo)
     } catch {
@@ -56,7 +54,7 @@ export function PhotoUploadButton({ product, onUploaded }: { product: Product; o
       ) : null}
       {status.kind === 'sent' ? (
         <p className="alert alert--success" role="status">
-          Foto enviada! Ela já aparece na vitrine.
+          Foto enviada!
         </p>
       ) : null}
       {status.kind === 'error' ? (

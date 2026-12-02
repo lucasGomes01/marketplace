@@ -40,6 +40,10 @@ No Docker, cada serviço escuta em `8080`; o gateway é exposto em `localhost:50
   `/img/...` assinados com a chave/sal do imgproxy, sem validade (o mesmo arquivo gera sempre a mesma URL). O gateway
   responde com `Cache-Control: public, max-age=31536000, immutable`; o imgproxy escolhe webp/avif pelo `Accept`,
   remove EXIF/GPS e recusa URL sem assinatura (403).
+- Rascunho e Publicado (T-032b): `POST /products` cria em `Draft`; `POST /products/{id}/publish` (dono, ≥ 1 Foto)
+  passa a `Published`, sem volta. `GET /products` lista só `Published`; `GET /products/{id}` de um Rascunho é 404 para
+  quem não é o dono (inclusive sem token). O Cart pergunta sem o token do comprador, então recusa o Rascunho; a reserva
+  do `order.placed` também o trata como indisponível (`stock.rejected`). Fotos só mudam em `Draft` (409 depois).
 - Compose: `seaweedfs` (porta 8333), `media-init` (bucket, CORS das origens do web 5173/4173, `tmp/` apagado em 1 dia;
   sai `Exited (0)`) e `imgproxy`. Credenciais e chave/sal no `.env`.
 

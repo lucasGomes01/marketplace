@@ -7,6 +7,7 @@ using Catalog.Application.CreateProduct;
 using Catalog.Application.GetProduct;
 using Catalog.Application.ListProducts;
 using Catalog.Application.Photos;
+using Catalog.Application.PublishProduct;
 
 namespace Catalog.Api.Endpoints;
 
@@ -40,6 +41,14 @@ public static class ProductsEndpoints
             .WithName("GetProduct")
             .Produces<ProductResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        products.MapPost("/{id:guid}/publish", PublishAsync)
+            .WithName("PublishProduct")
+            .RequireAuthorization(MarketplacePolicies.Seller)
+            .Produces<ProductResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         // Fotos (ADR-009): o navegador pede a URL, faz o PUT direto no storage e confirma.
         products.MapPost("/{id:guid}/photos/uploads", RequestPhotoUploadAsync)
@@ -135,10 +144,22 @@ public static class ProductsEndpoints
         return result.ToHttpResult(paged => Results.Ok(paged));
     }
 
+    // Público; com token, o dono também enxerga o próprio Rascunho.
     private static async Task<IResult> GetAsync(
-        Guid id, IHandler<GetProductByIdQuery, ProductResponse> handler, CancellationToken ct)
+        Guid id, ClaimsPrincipal principal, IHandler<GetProductByIdQuery, ProductResponse> handler, CancellationToken ct)
     {
-        var result = await handler.HandleAsync(new GetProductByIdQuery(id), ct);
+        var result = await handler.HandleAsync(new GetProductByIdQuery(id, principal.GetUserId()), ct);
+        return result.ToHttpResult(product => Results.Ok(product));
+    }
+
+    private static async Task<IResult> PublishAsync(
+        Guid id, ClaimsPrincipal principal, IHandler<PublishProductCommand, ProductResponse> handler, CancellationToken ct)
+    {
+        if (principal.GetUserId() is not { } sellerId)
+        {
+            return Results.Unauthorized();
+        }
+        var result = await handler.HandleAsync(new PublishProductCommand(id, sellerId), ct);
         return result.ToHttpResult(product => Results.Ok(product));
     }
 }

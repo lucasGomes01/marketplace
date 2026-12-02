@@ -45,6 +45,18 @@ public class CatalogHttpClientTests
     }
 
     [Fact]
+    public async Task Asks_without_the_buyers_token_so_a_draft_is_not_found()
+    {
+        // O Catalog só mostra um Rascunho ao dono; sem token, a resposta é 404 e o item é recusado.
+        var (client, handler) = Create(_ => Json("""{"status":404}""", HttpStatusCode.NotFound));
+
+        var product = await client.FindAsync(Guid.CreateVersion7(), CancellationToken.None);
+
+        Assert.Null(product);
+        Assert.Null(handler.LastRequest!.Headers.Authorization);
+    }
+
+    [Fact]
     public async Task Not_found_means_null()
     {
         var (client, _) = Create(_ => Json("""{"status":404}""", HttpStatusCode.NotFound));

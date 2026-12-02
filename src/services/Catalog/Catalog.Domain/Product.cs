@@ -35,6 +35,7 @@ public sealed class Product
     public int? WarrantyMonths { get; private set; }
     public bool FreeShipping { get; private set; }
     public List<ProductAttribute> Attributes { get; private set; } = [];
+    public ProductStatus Status { get; private set; } = ProductStatus.Draft;
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
@@ -97,11 +98,39 @@ public sealed class Product
     /// <summary>Liga ao produto uma Foto já guardada no storage. A primeira vira a Capa.</summary>
     public ProductPhoto AddPhoto(string key, string hash, int width, int height, TimeProvider clock)
     {
+        EnsureDraft("Photos can only change while the product is a draft.");
         var position = _photos.Count == 0 ? 0 : _photos.Max(p => p.Position) + 1;
         var photo = new ProductPhoto(key, hash, position, width, height, clock.GetUtcNow());
         _photos.Add(photo);
         UpdatedAt = photo.CreatedAt;
         return photo;
+    }
+
+    public bool IsDraft => Status == ProductStatus.Draft;
+
+    /// <summary>
+    /// Põe o Rascunho à venda, sem volta. Aqui ficam as invariantes "de venda": hoje, ao menos uma Foto
+    /// (a T-029 acrescenta os Atributos obrigatórios da Categoria).
+    /// </summary>
+    /// <exception cref="ProductStateException">O produto já foi publicado.</exception>
+    /// <exception cref="DomainException">Falta o que é preciso para vender.</exception>
+    public void Publish(TimeProvider clock)
+    {
+        EnsureDraft("Only a draft can be published.");
+        if (_photos.Count == 0)
+        {
+            throw new DomainException("A product needs at least one photo to be published.", "images");
+        }
+        Status = ProductStatus.Published;
+        UpdatedAt = clock.GetUtcNow();
+    }
+
+    private void EnsureDraft(string message)
+    {
+        if (!IsDraft)
+        {
+            throw new ProductStateException(message);
+        }
     }
 
     public void ChangePrice(Money price, TimeProvider clock)

@@ -18,16 +18,24 @@ public class StockReservationTests(CatalogApiFactory factory)
 {
     private sealed record ProductBody(Guid Id, string Name, int Stock);
 
-    private async Task<ProductBody> CreateProduct(string name, int stock)
+    private HttpClient? _seller;
+
+    private HttpClient Seller => _seller ??= factory.CreateSellerClient().Client;
+
+    /// <summary>Produto à venda: criado, com Foto e publicado.</summary>
+    private Task<ProductBody> CreateProduct(string name, int stock) =>
+        SellerFlow.CreatePublished<ProductBody>(Seller, new { name, price = 10m, stock });
+
+    private async Task<ProductBody> CreateDraft(string name, int stock)
     {
-        var (seller, _) = factory.CreateSellerClient();
-        var response = await seller.PostAsJsonAsync("/products", new { name, price = 10m, stock });
+        var response = await Seller.PostAsJsonAsync("/products", new { name, price = 10m, stock });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<ProductBody>())!;
     }
 
+    // Pelo dono, que também enxerga Rascunhos.
     private Task<int> StockOf(Guid productId) =>
-        factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{productId}").ContinueWith(t => t.Result!.Stock);
+        Seller.GetFromJsonAsync<ProductBody>($"/products/{productId}").ContinueWith(t => t.Result!.Stock);
 
     /// <summary>Faz o papel do Orders: publica direto no Kafka (o IEventPublisher do Catalog grava no outbox dele).</summary>
     private async Task PublishOrderPlaced(Guid orderId, params (Guid ProductId, int Quantity)[] items)
@@ -108,6 +116,20 @@ public class StockReservationTests(CatalogApiFactory factory)
         Assert.Equal("Estoque insuficiente: Furadeira de impacto (pedido 3, disponível 2)", rejected.GetProperty("reason").GetString());
         Assert.Equal([drill.Id], rejected.GetProperty("productIds").EnumerateArray().Select(e => e.GetGuid()));
         Assert.Equal((2, 10), (await StockOf(drill.Id), await StockOf(wrench.Id)));
+    }
+
+    [Fact]
+    public async Task An_order_with_a_draft_is_rejected_without_reserving_stock()
+    {
+        var drill = await CreateProduct("Furadeira", 5);
+        var draft = await CreateDraft("Rascunho", 5);
+        var orderId = Guid.CreateVersion7();
+
+        await PublishOrderPlaced(orderId, (drill.Id, 1), (draft.Id, 1));
+
+        var rejected = Assert.Single(Messages("stock.rejected", orderId));
+        Assert.Equal([draft.Id], rejected.GetProperty("productIds").EnumerateArray().Select(e => e.GetGuid()));
+        Assert.Equal((5, 5), (await StockOf(drill.Id), await StockOf(draft.Id)));
     }
 
     [Fact]

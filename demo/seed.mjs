@@ -21,7 +21,10 @@ if (!(await api.waitForHealth(['users', 'catalog', 'cart', 'orders'], waitSecond
 }
 
 const started = Date.now()
-const summary = await applyPlan(api, plan, (line) => console.log(line))
+// As fotos de demo ainda moram na pasta pública do web (a T-032f as traz para o demo/).
+const photosDir = new URL('../src/web/public/demo/fotos/', import.meta.url)
+const readPhoto = (file) => readFile(new URL(file, photosDir))
+const summary = await applyPlan(api, plan, (line) => console.log(line), readPhoto)
 const seconds = ((Date.now() - started) / 1000).toFixed(1)
 console.log(`\nResumo (${seconds} s):`)
 console.log(`  Contas:       ${summary.accounts.created} criadas, ${summary.accounts.existing} já existiam`)

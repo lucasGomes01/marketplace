@@ -188,6 +188,9 @@ describe('seed-demo', () => {
       let checked = 0
       for (const product of products) {
         assert.equal(product.imageUrls.length, bySku.get(product.sku).photos.length, `${product.sku}: fotos no Catalog`)
+        // Também enviadas pelo upload real (ADR-009): o produto só foi publicado com elas.
+        assert.equal(product.status, 'Published', product.sku)
+        assert.equal(product.images.length, bySku.get(product.sku).photos.length, `${product.sku}: Fotos enviadas`)
         for (const url of product.imageUrls) {
           let response
           try {

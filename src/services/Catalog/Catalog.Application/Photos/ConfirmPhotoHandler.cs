@@ -22,6 +22,10 @@ public sealed class ConfirmPhotoHandler(
         {
             return PhotoErrors.ProductNotFound;
         }
+        if (!product.IsDraft)
+        {
+            return ProductErrors.NotDraft; // o tmp, se houver, a regra de ciclo de vida apaga
+        }
 
         var uploadKey = PhotoKeys.Upload(product.Id, command.UploadId);
         if (await storage.HeadAsync(uploadKey, cancellationToken) is null)

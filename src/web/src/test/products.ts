@@ -73,6 +73,15 @@ export const manyProducts = (count: number): Product[] =>
     name: `Produto ${i + 1}`,
   }))
 
+/** Sem status, o produto de exemplo conta como Publicado. */
+const isPublished = (product: Product) => (product.status ?? 'Published') === 'Published'
+
+const notFound = () =>
+  HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+
+const notDraft = () =>
+  HttpResponse.json({ status: 409, title: 'Only a draft can be changed this way.', code: 'product.not_draft' }, { status: 409 })
+
 /** Produto atual da API falsa (o carrinho falso consulta aqui, como o Cart real consulta o Catalog). */
 export const findFakeProduct = (id: string) => products.find((p) => p.id === id)
 
@@ -91,6 +100,7 @@ export const productHandlers = [
 
     const matching = products.filter(
       (p) =>
+        isPublished(p) &&
         (!q || p.name.toLowerCase().includes(q) || (p.brand ?? '').toLowerCase().includes(q)) &&
         (!category || (p.category ?? 'outros') === category) &&
         (!condition || (p.condition ?? 'New') === condition) &&
@@ -106,11 +116,34 @@ export const productHandlers = [
     return HttpResponse.json({ items, page, pageSize, totalCount: matching.length })
   }),
 
-  http.get('/api/products/:id', ({ params }) => {
+  http.get('/api/products/:id', ({ request, params }) => {
     const product = products.find((p) => p.id === params.id)
-    return product
-      ? HttpResponse.json(product)
-      : HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+    // Rascunho: só o dono vê; para os outros (inclusive sem token) é 404, como na API real.
+    const visible =
+      product && (isPublished(product) || product.sellerId === userIdFromAuthorization(request.headers.get('Authorization')))
+    return visible ? HttpResponse.json(product) : notFound()
+  }),
+
+  http.post('/api/products/:id/publish', ({ request, params }) => {
+    const userId = userIdFromAuthorization(request.headers.get('Authorization'))
+    if (!userId) {
+      return new HttpResponse(null, { status: 401 })
+    }
+    const product = products.find((p) => p.id === params.id)
+    if (!product || product.sellerId !== userId) {
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft()
+    }
+    if (!product.images?.length) {
+      return HttpResponse.json(
+        { status: 422, title: 'Add at least one photo before publishing.', code: 'product.photo_required' },
+        { status: 422 },
+      )
+    }
+    product.status = 'Published'
+    return HttpResponse.json(product)
   }),
 
   http.post('/api/products', async ({ request }) => {
@@ -125,7 +158,8 @@ export const productHandlers = [
     const product: Product = {
       ...body,
       id: `new-${products.length + 1}`,
-      sellerId: 's1',
+      sellerId: userIdFromAuthorization(auth) ?? 's1',
+      status: 'Draft',
       name: body.name.trim(),
       description: body.description?.trim() || null,
       currency: 'BRL',
@@ -148,7 +182,10 @@ export const productHandlers = [
       return new HttpResponse(null, { status: 401 })
     }
     if (!product || product.sellerId !== userId) {
-      return HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft() // Fotos só mudam no Rascunho
     }
     const { contentType } = (await request.json()) as { contentType: string }
     const uploadId = `up-${uploads.size + 1}`
@@ -169,7 +206,10 @@ export const productHandlers = [
   http.post('/api/products/:id/photos', async ({ request, params }) => {
     const product = products.find((p) => p.id === params.id)
     if (!product || product.sellerId !== userIdFromAuthorization(request.headers.get('Authorization'))) {
-      return HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft()
     }
     const { uploadId } = (await request.json()) as { uploadId: string }
     const bytes = uploads.get(uploadId)?.bytes

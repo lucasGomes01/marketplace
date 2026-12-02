@@ -8,6 +8,7 @@ import { CartPage } from './pages/CartPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NewProductPage } from './pages/NewProductPage'
+import { ProductPhotosPage } from './pages/ProductPhotosPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OrderPage } from './pages/OrderPage'
 import { OrdersPage } from './pages/OrdersPage'
@@ -30,6 +31,7 @@ export function AppRoutes() {
           <Route path="pedidos" element={<OrdersPage />} />
           <Route path="pedidos/:id" element={<OrderPage />} />
           <Route path="vender/novo" element={<NewProductPage />} />
+          <Route path="vender/:id/fotos" element={<ProductPhotosPage />} />
           <Route path="vender/envios" element={<ShipmentsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
