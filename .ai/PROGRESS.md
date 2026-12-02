@@ -2,6 +2,17 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-02 — T-032b Rascunho e Publicar — done
+- Catalog: `ProductStatus` (Draft/Published), `Product.Publish` (≥ 1 Foto, só de ida), `POST /products/{id}/publish`
+  (200/422/409/404). Rascunho fora da vitrine/busca e 404 para quem não é o dono; Cart recusa (pergunta sem token);
+  reserva rejeita. Fotos só em Rascunho (409). Migração `DraftAndPublished` (existentes → Published).
+- Web: formulário → `/vender/{id}/fotos` (Enviar foto, Publicar desligado sem Foto) → página do produto; "Enviar foto"
+  saiu da página do produto.
+- Seed, k6 (todos os cenários, PUT com `Host` forçado) e E2E criam → Foto → publicam. Verde: build Release, Catalog
+  (unit 129 + integração 39), Cart (55 + 18), Gateway 25, web 250 + lint + build, demo unit 31 + integração 9,
+  E2E 4/4, k6 `compra`, `seed-demo --reset`.
+- ⚠️ O Docker Desktop caiu no meio (engine 500); foi reiniciado com `docker desktop restart`.
+
 ## 2026-12-02 — T-032a Uma Foto de ponta a ponta (expand) — done
 - Licença resolvida pelo dono: o ImageSharp saiu (3.2+/4.x exigem chave em Release) e as dimensões vêm do
   `ImageHeaderInspector` próprio (JPEG/PNG/WebP só pelo cabeçalho). ADR-009 revista. Build Release limpo.

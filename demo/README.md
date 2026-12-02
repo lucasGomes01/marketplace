@@ -58,16 +58,21 @@ Categoria, valor do tipo errado, opção que não existe e obrigatório ausente.
 
 As fotos ficam em [`src/web/public/demo/fotos/`](../src/web/public/demo/fotos) (WebP, até 1200 px no lado maior,
 ~12 MB no total) e vão para o `imageUrls` como caminho do próprio site (`/demo/fotos/<arquivo>.webp`): abrem no
-`vite dev` e no `vite preview`. O Catalog aceita esse caminho além de URLs http(s). Na fase C saem da pasta pública e
-passam pelo upload pré-assinado.
+`vite dev` e no `vite preview`. O Catalog aceita esse caminho além de URLs http(s).
+
+Desde a T-032b o produto nasce **Rascunho** e só vai à vitrine **Publicado**, com ao menos uma Foto. Por isso a
+semente faz o caminho do Seller: cria o Rascunho, envia cada foto de `photos[]` pelo upload real (pede a URL
+assinada, PUT direto no storage em `localhost:8333`, confirma) e publica. As Fotos aparecem em `images` (Capa no
+cartão, Variações pelo `/img/**`); o `imageUrls` antigo continua até a T-032f, que tira a pasta pública e traz as
+fotos para o `demo/`. Um produto que ficou Rascunho por uma semente interrompida no meio não aparece na busca: a
+próxima execução cria outro (só o `--reset` limpa; "Seus rascunhos" chega na T-032d).
 
 Todas vêm do [Unsplash](https://unsplash.com/license) ou do [Pexels](https://www.pexels.com/license/), com a licença de
 cada site (uso livre, crédito não obrigatório, mas registrado). [`creditos.json`](creditos.json) traz, por arquivo,
 o autor, a fonte, o link da foto e a licença. Foto nova: entra em `photos[]` do produto, na pasta e em `creditos.json`;
 o teste de integridade cobra os três.
 
-Pendência: 4 produtos da Casa Bela (`CBU-AF-MONDIAL4L`, `CBU-AF-WALITA3000`, `CBU-LQ-OSTERIZER`, `CBU-LQ-POWERMAX`)
-ainda estão sem foto — o link de download do Pexels aprovado para elas respondeu 404.
+Todo produto precisa de ao menos uma foto em `photos[]`: sem Foto o Catalog não publica e a semente para com erro.
 
 ## Testes
 
