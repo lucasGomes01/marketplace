@@ -12,6 +12,11 @@ internal sealed class ProductRepository(CatalogDbContext db) : IProductRepositor
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<Product?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Products.SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
     public Task<Product?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         db.Products.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
 

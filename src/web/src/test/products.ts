@@ -1,6 +1,12 @@
 import { http, HttpResponse } from 'msw'
-import type { NewProduct, Product } from '../api/products'
-import { buyerToken } from './tokens'
+import type { NewProduct, Product, ProductImage } from '../api/products'
+import { buyerToken, userIdFromAuthorization } from './tokens'
+
+/** Host do storage falso: as URLs de upload apontam para ele, não para a API. */
+const fakeStorage = 'http://storage.test'
+
+/** Envios pedidos na API falsa: o tipo assinado e o que chegou no PUT. */
+const uploads = new Map<string, { contentType: string; bytes: Uint8Array | null }>()
 
 /** Produtos da API falsa (mais recente primeiro, como a API real). */
 export const sampleProducts: Product[] = [
@@ -55,6 +61,7 @@ let products: Product[] = []
 
 export function resetFakeProducts(items: Product[] = sampleProducts) {
   products = items.map((p) => ({ ...p }))
+  uploads.clear()
 }
 resetFakeProducts()
 
@@ -131,5 +138,61 @@ export const productHandlers = [
     }
     products.unshift(product)
     return HttpResponse.json(product, { status: 201 })
+  }),
+
+  // Fotos (ADR-009): pedir a URL, PUT direto no storage falso e confirmar.
+  http.post('/api/products/:id/photos/uploads', async ({ request, params }) => {
+    const product = products.find((p) => p.id === params.id)
+    const userId = userIdFromAuthorization(request.headers.get('Authorization'))
+    if (!userId) {
+      return new HttpResponse(null, { status: 401 })
+    }
+    if (!product || product.sellerId !== userId) {
+      return HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+    }
+    const { contentType } = (await request.json()) as { contentType: string }
+    const uploadId = `up-${uploads.size + 1}`
+    uploads.set(uploadId, { contentType, bytes: null })
+    return HttpResponse.json({ uploadId, uploadUrl: `${fakeStorage}/media/tmp/${product.id}/${uploadId}` })
+  }),
+
+  http.put(`${fakeStorage}/media/tmp/:productId/:uploadId`, async ({ request, params }) => {
+    const upload = uploads.get(String(params.uploadId))
+    // A assinatura amarra o Content-Type: outro tipo dá 403, como no S3.
+    if (!upload || request.headers.get('Content-Type') !== upload.contentType) {
+      return new HttpResponse(null, { status: 403 })
+    }
+    upload.bytes = new Uint8Array(await request.arrayBuffer())
+    return new HttpResponse(null, { status: 200 })
+  }),
+
+  http.post('/api/products/:id/photos', async ({ request, params }) => {
+    const product = products.find((p) => p.id === params.id)
+    if (!product || product.sellerId !== userIdFromAuthorization(request.headers.get('Authorization'))) {
+      return HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+    }
+    const { uploadId } = (await request.json()) as { uploadId: string }
+    const bytes = uploads.get(uploadId)?.bytes
+    const isJpeg = bytes && bytes[0] === 0xff && bytes[1] === 0xd8
+    if (!isJpeg) {
+      return HttpResponse.json(
+        { status: 422, title: 'The file is not a supported image.', code: 'photo.not_an_image' },
+        { status: 422 },
+      )
+    }
+    const n = (product.images?.length ?? 0) + 1
+    const image: ProductImage = {
+      id: `img-${n}`,
+      width: 1200,
+      height: 900,
+      urls: Object.fromEntries(
+        (['thumb', 'card', 'large'] as const).map((variation, i) => {
+          const size = [160, 400, 1200][i]
+          return [variation, `/img/fake/rs:fit:${size}:${size}/${product.id}/${n}`]
+        }),
+      ) as ProductImage['urls'],
+    }
+    product.images = [...(product.images ?? []), image]
+    return HttpResponse.json(image)
   }),
 ]

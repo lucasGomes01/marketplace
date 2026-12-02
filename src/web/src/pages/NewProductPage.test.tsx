@@ -180,7 +180,9 @@ describe('NewProductPage', () => {
     const { user } = renderApp('/vender/novo', { loggedIn: true })
 
     await fillForm(user)
-    await user.type(screen.getByLabelText('Endereço da foto 1'), `https://cdn.example.com/${'a'.repeat(500)}.webp`)
+    // Colado, não digitado: 530 teclas estouravam o tempo do teste com a máquina carregada.
+    await user.click(screen.getByLabelText('Endereço da foto 1'))
+    await user.paste(`https://cdn.example.com/${'a'.repeat(500)}.webp`)
     await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
 
     expect(await screen.findByText(

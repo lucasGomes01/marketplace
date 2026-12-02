@@ -5,7 +5,7 @@ namespace Catalog.Application.GetProduct;
 
 public sealed record GetProductByIdQuery(Guid ProductId);
 
-public sealed class GetProductByIdHandler(IProductRepository products) : IHandler<GetProductByIdQuery, ProductResponse>
+public sealed class GetProductByIdHandler(IProductRepository products, IPhotoUrls photoUrls) : IHandler<GetProductByIdQuery, ProductResponse>
 {
     public async Task<Result<ProductResponse>> HandleAsync(
         GetProductByIdQuery query, CancellationToken cancellationToken = default)
@@ -14,6 +14,6 @@ public sealed class GetProductByIdHandler(IProductRepository products) : IHandle
 
         return product is null
             ? Error.NotFound("product.not_found", "Product not found.")
-            : ProductResponse.From(product);
+            : ProductResponse.From(product, photoUrls);
     }
 }

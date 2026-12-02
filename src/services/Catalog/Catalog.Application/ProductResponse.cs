@@ -1,8 +1,18 @@
+using Catalog.Application.Abstractions;
 using Catalog.Domain;
 
 namespace Catalog.Application;
 
 public sealed record ProductAttributeResponse(string Name, string Value);
+
+/// <summary>Variações de foto: miniatura (160 px), cartão (400 px) e ampliada (1200 px).</summary>
+public sealed record PhotoUrlsResponse(string Thumb, string Card, string Large);
+
+public sealed record ProductImageResponse(Guid Id, int Width, int Height, PhotoUrlsResponse Urls)
+{
+    public static ProductImageResponse From(ProductPhoto photo, IPhotoUrls urls) =>
+        new(photo.Id, photo.Width, photo.Height, urls.For(photo.Key));
+}
 
 public sealed record ProductResponse(
     Guid Id,
@@ -19,6 +29,9 @@ public sealed record ProductResponse(
     public string? Sku { get; init; }
     public string Condition { get; init; } = nameof(ProductCondition.New);
     public IReadOnlyList<string> ImageUrls { get; init; } = [];
+
+    /// <summary>Fotos na ordem da vitrine; a primeira é a Capa.</summary>
+    public IReadOnlyList<ProductImageResponse> Images { get; init; } = [];
     public decimal? OriginalPrice { get; init; }
     public int? WeightGrams { get; init; }
     public int? LengthCm { get; init; }
@@ -28,7 +41,7 @@ public sealed record ProductResponse(
     public bool FreeShipping { get; init; }
     public IReadOnlyList<ProductAttributeResponse> Attributes { get; init; } = [];
 
-    public static ProductResponse From(Product product) => new(
+    public static ProductResponse From(Product product, IPhotoUrls photoUrls) => new(
         product.Id,
         product.SellerId,
         product.Name,
@@ -43,6 +56,7 @@ public sealed record ProductResponse(
         Sku = product.Sku,
         Condition = product.Condition.ToString(),
         ImageUrls = product.ImageUrls.ToList(),
+        Images = product.Photos.Select(photo => ProductImageResponse.From(photo, photoUrls)).ToList(),
         OriginalPrice = product.OriginalPrice,
         WeightGrams = product.WeightGrams,
         LengthCm = product.LengthCm,

@@ -45,6 +45,20 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType("nvarchar(max)")
             .IsRequired();
 
+        // Fotos (ADR-009): só a chave no storage, numa tabela própria. O mesmo arquivo não entra duas vezes no produto.
+        builder.Ignore(p => p.Photos);
+        builder.Ignore(p => p.Cover);
+        builder.OwnsMany<ProductPhoto>("_photos", photo =>
+        {
+            photo.ToTable("ProductImages");
+            photo.WithOwner().HasForeignKey("ProductId");
+            photo.HasKey(p => p.Id);
+            photo.Property(p => p.Id).ValueGeneratedNever();
+            photo.Property(p => p.Key).HasMaxLength(ProductPhoto.KeyMaxLength).IsRequired();
+            photo.Property(p => p.Hash).HasMaxLength(ProductPhoto.HashLength).IsFixedLength().IsUnicode(false).IsRequired();
+            photo.HasIndex("ProductId", nameof(ProductPhoto.Hash)).IsUnique();
+        });
+
         // Concorrência otimista: duas reservas da mesma última unidade não podem ambas baixar o estoque.
         builder.Property<byte[]>("Version").IsRowVersion();
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { discountPercent, stockLabel, type Product } from '../api/products'
+import { coverUrl, discountPercent, stockLabel, type Product } from '../api/products'
 import { conditionLabel } from '../catalog/categories'
 import { Price } from './Price'
 import { ProductImage } from './ProductImage'
@@ -23,7 +23,7 @@ export function ProductCard({ product, compact = false, preview = false }: Produ
 
   const content = (
     <>
-      <ProductImage src={product.imageUrls?.[0]} className="product-card__thumb" />
+      <ProductImage src={coverUrl(product)} className="product-card__thumb" />
       <div className="product-card__body">
         {product.brand || condition ? (
           <p className="product-card__meta">

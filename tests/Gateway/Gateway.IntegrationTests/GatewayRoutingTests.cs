@@ -15,7 +15,7 @@ namespace Gateway.IntegrationTests;
 /// </summary>
 public sealed class GatewayFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private static readonly string[] Clusters = ["users", "catalog", "cart", "orders"];
+    private static readonly string[] Clusters = ["users", "catalog", "cart", "orders", "imgproxy"];
     private WebApplication? _echo;
     private string _echoUrl = string.Empty;
     private int _hits;
@@ -79,6 +79,16 @@ public class GatewayRoutingTests(GatewayFactory factory) : IClassFixture<Gateway
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(expectedUpstream, await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Photo_variations_go_to_imgproxy_and_are_cached_forever()
+    {
+        var response = await _client.GetAsync("/img/sig123/rs:fit:400:400/plain/s3://media/products/p1/abc.jpg");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("/svc-imgproxy/sig123/rs:fit:400:400/plain/s3://media/products/p1/abc.jpg", await response.Content.ReadAsStringAsync());
+        Assert.Equal("public, max-age=31536000, immutable", response.Headers.CacheControl?.ToString());
     }
 
     [Fact]

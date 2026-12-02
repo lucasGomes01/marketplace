@@ -1,10 +1,23 @@
-import { apiFetch } from './client'
+import { ApiError, apiFetch } from './client'
 
 export type ProductCondition = 'New' | 'Used' | 'Refurbished'
 
 export interface ProductAttribute {
   name: string
   value: string
+}
+
+/** Foto do produto, com as Variações servidas pelo gateway em /img/... (thumb 160, card 400, large 1200 px). */
+export interface ProductImage {
+  id: string
+  width: number
+  height: number
+  urls: { thumb: string; card: string; large: string }
+}
+
+export interface PhotoUpload {
+  uploadId: string
+  uploadUrl: string
 }
 
 export interface Product {
@@ -22,6 +35,8 @@ export interface Product {
   sku?: string | null
   condition?: ProductCondition
   imageUrls?: string[]
+  /** Fotos enviadas pelo vendedor; a primeira é a Capa. */
+  images?: ProductImage[]
   originalPrice?: number | null
   weightGrams?: number | null
   lengthCm?: number | null
@@ -91,6 +106,28 @@ export const productsApi = {
 
   create: (product: NewProduct, token: string) =>
     apiFetch<Product>('/api/products', { method: 'POST', body: product, token }),
+
+  /**
+   * Envia uma Foto: pede a URL assinada, faz o PUT do arquivo direto no storage (não passa pela API) e confirma.
+   */
+  uploadPhoto: async (productId: string, file: File, token: string): Promise<ProductImage> => {
+    const path = `/api/products/${encodeURIComponent(productId)}/photos`
+    const upload = await apiFetch<PhotoUpload>(`${path}/uploads`, {
+      method: 'POST',
+      body: { contentType: file.type, size: file.size },
+      token,
+    })
+    const stored = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })
+    if (!stored.ok) {
+      throw new ApiError(stored.status, 'Upload failed.')
+    }
+    return apiFetch<ProductImage>(path, { method: 'POST', body: { uploadId: upload.uploadId }, token })
+  },
+}
+
+/** Foto do cartão da vitrine: a Capa no tamanho `card` ou, sem Foto, o primeiro endereço antigo. */
+export function coverUrl(product: Pick<Product, 'images' | 'imageUrls'>): string | undefined {
+  return product.images?.[0]?.urls.card ?? product.imageUrls?.[0]
 }
 
 /** Texto do estoque para quem compra. */

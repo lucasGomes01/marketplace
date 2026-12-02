@@ -85,7 +85,24 @@ public sealed class Product
         };
     }
 
+    /// <summary>Fotos na ordem da vitrine; a primeira é a Capa.</summary>
+    public IReadOnlyList<ProductPhoto> Photos => _photos.OrderBy(p => p.Position).ToList();
+
+    public ProductPhoto? Cover => _photos.MinBy(p => p.Position);
+
+    private readonly List<ProductPhoto> _photos = [];
+
     public bool IsOwnedBy(Guid userId) => SellerId == userId;
+
+    /// <summary>Liga ao produto uma Foto já guardada no storage. A primeira vira a Capa.</summary>
+    public ProductPhoto AddPhoto(string key, string hash, int width, int height, TimeProvider clock)
+    {
+        var position = _photos.Count == 0 ? 0 : _photos.Max(p => p.Position) + 1;
+        var photo = new ProductPhoto(key, hash, position, width, height, clock.GetUtcNow());
+        _photos.Add(photo);
+        UpdatedAt = photo.CreatedAt;
+        return photo;
+    }
 
     public void ChangePrice(Money price, TimeProvider clock)
     {
