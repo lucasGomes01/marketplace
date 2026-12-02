@@ -2,7 +2,7 @@
 
 ```
              ┌──────────────┐
-  React ───▶ │ Gateway YARP │ :5000   (/api/users, /api/auth, /api/products, /api/cart, /api/orders, /api/shipments)
+  React ───▶ │ Gateway YARP │ :5000   (/api/users, /api/auth, /api/products, /api/cart, /api/orders, /api/shipments, /img)
   :5173      └──────┬───────┘
      ┌──────────────┼───────────────┬───────────────┐
      ▼              ▼               ▼               ▼
@@ -23,6 +23,25 @@
 | Web | React + TS + Vite | UI | 5173 |
 
 No Docker, cada serviço escuta em `8080`; o gateway é exposto em `localhost:5000`.
+
+## Fotos (T-032, ADR-009)
+```
+  navegador ──PUT (URL pré-assinada)──▶ SeaweedFS :8333  bucket privado "media"
+      │                                     ▲  tmp/{productId}/{uploadId} → products/{productId}/{hash}.{ext}
+      │  POST /api/products/{id}/photos/uploads · /photos      │ HEAD, lê, copia, apaga (AWSSDK.S3)
+      └──▶ Gateway ──▶ Catalog ─────────────────────────────────┘
+      GET /img/{assinatura}/rs:fit:400:400/plain/s3://media/... ──▶ Gateway ──▶ imgproxy (sem porta) ──▶ SeaweedFS
+```
+- O arquivo **não passa** pela API: o Catalog assina um PUT para o host **público** do storage (`Storage:PublicUrl`,
+  dois clientes S3: um interno que conversa, outro público que só assina) e, na confirmação, confere o objeto, lê as
+  dimensões, calcula o SHA-256, copia para a chave final imutável e apaga o `tmp`. O CatalogDb guarda só a chave
+  (tabela `ProductImages`).
+- `GET /products` e `GET /products/{id}` devolvem `images[].urls.{thumb,card,large}` (160/400/1200 px): caminhos
+  `/img/...` assinados com a chave/sal do imgproxy, sem validade (o mesmo arquivo gera sempre a mesma URL). O gateway
+  responde com `Cache-Control: public, max-age=31536000, immutable`; o imgproxy escolhe webp/avif pelo `Accept`,
+  remove EXIF/GPS e recusa URL sem assinatura (403).
+- Compose: `seaweedfs` (porta 8333), `media-init` (bucket, CORS das origens do web 5173/4173, `tmp/` apagado em 1 dia;
+  sai `Exited (0)`) e `imgproxy`. Credenciais e chave/sal no `.env`.
 
 ## Estrutura de cada serviço .NET (camadas SOLID — ADR-004)
 ```

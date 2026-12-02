@@ -11,7 +11,7 @@ public class CreateProductHandlerTests
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 10, 13, 12, 0, 0, TimeSpan.Zero));
     private readonly CreateProductHandler _handler;
 
-    public CreateProductHandlerTests() => _handler = new CreateProductHandler(_repository, _clock);
+    public CreateProductHandlerTests() => _handler = new CreateProductHandler(_repository, new FakePhotoUrls(), _clock);
 
     private Task<Result<Catalog.Application.ProductResponse>> Create(
         string? name = "Furadeira", string? description = "700W", decimal? price = 199.90m, string? currency = null, int? stock = 5) =>

@@ -290,4 +290,28 @@ public class ProductTests
         Assert.True(product.IsOwnedBy(SellerId));
         Assert.False(product.IsOwnedBy(Guid.CreateVersion7()));
     }
+
+    [Fact]
+    public void A_new_product_has_no_photos_and_no_cover()
+    {
+        var product = Create();
+
+        Assert.Empty(product.Photos);
+        Assert.Null(product.Cover);
+    }
+
+    [Fact]
+    public void The_first_photo_becomes_the_cover_and_the_next_ones_follow_it()
+    {
+        var product = Create();
+
+        var first = product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        var second = product.AddPhoto($"products/{product.Id}/bbb.png", "bbb", 800, 800, _clock);
+
+        Assert.Same(first, product.Cover);
+        Assert.Equal([first, second], product.Photos);
+        Assert.Equal((1600, 1200, "aaa"), (first.Width, first.Height, first.Hash));
+        Assert.Equal($"products/{product.Id}/bbb.png", second.Key);
+        Assert.Equal(Now, second.CreatedAt);
+    }
 }

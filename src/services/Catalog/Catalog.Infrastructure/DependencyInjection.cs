@@ -3,6 +3,7 @@ using BuildingBlocks.Outbox;
 using Catalog.Application.Abstractions;
 using Catalog.Application.ReserveStock;
 using Catalog.Infrastructure.Persistence;
+using Catalog.Infrastructure.Photos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,13 @@ public static class DependencyInjection
 
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IStockStore, StockStore>();
+
+        // Fotos (ADR-009): bucket S3 de mídia + URLs assinadas do imgproxy.
+        services.Configure<StorageOptions>(configuration.GetSection("Storage"));
+        services.Configure<ImgproxyOptions>(configuration.GetSection("Imgproxy"));
+        services.AddSingleton<IPhotoStorage, S3PhotoStorage>();
+        services.AddSingleton<IImageInspector, ImageSharpInspector>();
+        services.AddSingleton<IPhotoUrls, ImgproxyPhotoUrls>();
 
         // Eventos: stock.reserved/stock.rejected vão pelo outbox (mesma transação da reserva) e o consumo de
         // order.placed usa o grupo do serviço.

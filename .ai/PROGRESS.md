@@ -2,6 +2,15 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
+## 2026-12-01 — T-032a Uma Foto de ponta a ponta (expand) — **doing, bloqueada pela licença do ImageSharp**
+- Compose: `seaweedfs` (:8333), `media-init` (bucket `media`, CORS 5173/4173, `tmp/` em 1 dia; `Exited (0)`) e `imgproxy`
+  (sem porta). Credenciais e chave/sal no `.env` (**copie as novas variáveis do `.env.example`**).
+- Catalog: `POST /products/{id}/photos/uploads` → PUT pré-assinado direto no storage → `POST /products/{id}/photos`;
+  tabela `ProductImages`; `images[].urls` (`/img/...` assinadas, 160/400/1200) ao lado do `imageUrls`. Gateway `/img/**`
+  imutável. Web: "Enviar foto" para o dono e Capa no cartão. Testes: domínio, integração com SeaweedFS real, Gateway, Vitest.
+- ⚠️ ImageSharp 4.1.4 (e 3.2.x) exige chave da Six Labors em **Release**: CI e imagem Docker do Catalog não compilam.
+  Dono decide: chave como segredo ou trocar o `ImageSharpInspector` (ver notas da T-032a). E2E de Fotos escrito, não rodado.
+
 ## 2026-12-01 — T-031d Botão, campo e foco visível (fecha a T-031)
 - Web: só as variantes `button--primary` e `button--secondary` no CSS e nas telas; desabilitado com cores próprias (sem `opacity`), contraste 4,5:1 nos dois temas.
 - Campo único `field__input` em todos os formulários; foco por `:focus-visible` com contorno cheio de 2 px em `--focus` (3:1), erro na borda `--danger`.

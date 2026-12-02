@@ -6,9 +6,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Todas as chamadas de API passam pelo gateway YARP.
+    // Todas as chamadas de API e as Variações de foto (/img, imgproxy) passam pelo gateway YARP.
+    // O `vite preview` (E2E) usa o mesmo proxy.
     proxy: {
       '/api': 'http://localhost:5000',
+      '/img': 'http://localhost:5000',
     },
   },
   test: {

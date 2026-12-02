@@ -18,14 +18,16 @@ Antes de qualquer tarefa, leia `.ai/README.md` e siga o protocolo de trabalho de
 - Infra: `docker compose up -d` · tudo: `docker compose --profile apps up -d --build`
 
 ## Limpeza do Docker
-- Containers que **devem** existir: os 10 do compose (`marketplace-*`); `kafka-init` fica `Exited (0)` — é normal (só cria os tópicos).
+- Containers que **devem** existir: os 13 do compose (`marketplace-*`); `kafka-init` e `media-init` ficam `Exited (0)` — é normal
+  (só criam os tópicos e o bucket `media` do SeaweedFS). O `.env` precisa das variáveis de Fotos do `.env.example`
+  (`STORAGE_*`, `IMGPROXY_*`), senão o compose para com erro.
 - Testes de integração criam containers temporários (Testcontainers). Se a execução é interrompida (Docker cai, Ctrl+C),
   sobram containers com nome aleatório. Limpar: `docker container prune -f --filter label=org.testcontainers=true`
   e depois `docker volume prune -f` (volumes anônimos sem container).
 - Teste de carga travado: `docker stop k6-<cenário>`.
 
 ## Portas locais
-Gateway 5000 · Users 5001 · Catalog 5002 · Cart 5003 · Orders 5004 · Web 5173 · Kafka 9092 (localhost) · Kafka UI 8080 · Grafana 3000 · Prometheus 9090 · OTLP 4317/4318
+Gateway 5000 · Users 5001 · Catalog 5002 · Cart 5003 · Orders 5004 · Web 5173 · Kafka 9092 (localhost) · Kafka UI 8080 · Grafana 3000 · Prometheus 9090 · OTLP 4317/4318 · SeaweedFS S3 8333 (PUT das Fotos direto do navegador) · imgproxy sem porta (só pelo gateway em `/img/**`)
 
 ## Branches e PRs (release em andamento: `release/achado`)
 - O trabalho do mapa `.scratch/produto-real/` (fases A–I, tickets T-029 em diante) vai para a branch **`release/achado`**, não para a `main`.

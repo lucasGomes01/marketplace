@@ -97,7 +97,7 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-030c | ↳ Catálogo completo: 5–6 Lojas, ~80 produtos em 8–10 Departamentos, Categorias e Atributos no formato da T-029 | Infra | T-030a | done |
 | T-030d | ↳ Fotos licenciadas (WebP, ~15 MB) e `creditos.json` — download é passo do humano | Infra + Web | T-030c | done |
 | T-032 | **Fotos do produto e Rascunho (fase C):** Product nasce Rascunho e é Publicado (≥ 1 Foto); upload pré-assinado no SeaweedFS, Variações pelo imgproxy em `/img/**`; seed, k6 e E2E pelo fluxo real — ADR-009 | Catalog + Gateway + Web + Infra | T-030, T-031 | todo |
-| T-032a | ↳ Uma Foto de ponta a ponta (bala traçadora, expand): compose (`seaweedfs`, `imgproxy`, `media-init`), upload + confirmação, `images` ao lado do `imageUrls`, `/img/**`, Capa no cartão, E2E sem GPS | Infra + Catalog + Gateway + Web | T-030, T-031 | todo |
+| T-032a | ↳ Uma Foto de ponta a ponta (bala traçadora, expand): compose (`seaweedfs`, `imgproxy`, `media-init`), upload + confirmação, `images` ao lado do `imageUrls`, `/img/**`, Capa no cartão, E2E sem GPS | Infra + Catalog + Gateway + Web | T-030, T-031 | doing |
 | T-032b | ↳ Rascunho e Publicar (≥ 1 Foto, só de ida): Rascunho invisível, recusado no Cart e na reserva; formulário → Fotos → Publicar; seed, k6 (`Host` forçado) e E2E criam → Foto → publicam | Catalog + Web + Infra | T-032a | todo |
 | T-032c | ↳ Regras das Fotos: limites (tipo, 10 MB, 600×600, 8) apagando o `tmp`, Foto repetida, remover, tornar Capa; tela com várias de uma vez e erro por arquivo | Catalog + Web | T-032b | todo |
 | T-032d | ↳ Descartar Rascunho (apaga as Fotos) e "Seus rascunhos" (`GET /products/mine?status=draft`) | Catalog + Web | T-032b | todo |

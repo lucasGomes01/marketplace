@@ -6,6 +6,7 @@ using Catalog.Application;
 using Catalog.Application.CreateProduct;
 using Catalog.Application.GetProduct;
 using Catalog.Application.ListProducts;
+using Catalog.Application.Photos;
 
 namespace Catalog.Api.Endpoints;
 
@@ -40,7 +41,50 @@ public static class ProductsEndpoints
             .Produces<ProductResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Fotos (ADR-009): o navegador pede a URL, faz o PUT direto no storage e confirma.
+        products.MapPost("/{id:guid}/photos/uploads", RequestPhotoUploadAsync)
+            .WithName("RequestPhotoUpload")
+            .RequireAuthorization(MarketplacePolicies.Seller)
+            .Produces<PhotoUploadResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        products.MapPost("/{id:guid}/photos", ConfirmPhotoAsync)
+            .WithName("ConfirmPhoto")
+            .RequireAuthorization(MarketplacePolicies.Seller)
+            .Produces<ProductImageResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
         return app;
+    }
+
+    public sealed record PhotoUploadRequest(string? ContentType, long? Size);
+
+    public sealed record ConfirmPhotoRequest(Guid UploadId);
+
+    private static async Task<IResult> RequestPhotoUploadAsync(
+        Guid id, PhotoUploadRequest request, ClaimsPrincipal principal,
+        IHandler<RequestPhotoUploadCommand, PhotoUploadResponse> handler, CancellationToken ct)
+    {
+        if (principal.GetUserId() is not { } sellerId)
+        {
+            return Results.Unauthorized();
+        }
+        var result = await handler.HandleAsync(new RequestPhotoUploadCommand(id, sellerId, request.ContentType, request.Size), ct);
+        return result.ToHttpResult(upload => Results.Ok(upload));
+    }
+
+    private static async Task<IResult> ConfirmPhotoAsync(
+        Guid id, ConfirmPhotoRequest request, ClaimsPrincipal principal,
+        IHandler<ConfirmPhotoCommand, ProductImageResponse> handler, CancellationToken ct)
+    {
+        if (principal.GetUserId() is not { } sellerId)
+        {
+            return Results.Unauthorized();
+        }
+        var result = await handler.HandleAsync(new ConfirmPhotoCommand(id, sellerId, request.UploadId), ct);
+        return result.ToHttpResult(photo => Results.Ok(photo));
     }
 
     private static async Task<IResult> CreateAsync(
