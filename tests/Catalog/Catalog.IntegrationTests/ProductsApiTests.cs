@@ -88,12 +88,12 @@ public class ProductsApiTests(CatalogApiFactory factory)
     }
 
     [Fact]
-    public async Task Anyone_can_see_a_product()
+    public async Task Anyone_can_see_a_published_product()
     {
         var (seller, _) = factory.CreateSellerClient();
-        var created = await (await seller.PostAsJsonAsync("/products", NewProduct("Serra tico-tico"))).Content.ReadFromJsonAsync<ProductBody>();
+        var created = await SellerFlow.CreatePublished<ProductBody>(seller, NewProduct("Serra tico-tico"));
 
-        var product = await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{created!.Id}");
+        var product = await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{created.Id}");
 
         Assert.Equal(created, product);
     }
@@ -112,13 +112,13 @@ public class ProductsApiTests(CatalogApiFactory factory)
     public async Task List_is_public_paged_and_newest_first()
     {
         var (seller, _) = factory.CreateSellerClient();
-        var first = await (await seller.PostAsJsonAsync("/products", NewProduct("Primeiro"))).Content.ReadFromJsonAsync<ProductBody>();
-        var second = await (await seller.PostAsJsonAsync("/products", NewProduct("Segundo"))).Content.ReadFromJsonAsync<ProductBody>();
+        var first = await SellerFlow.CreatePublished<ProductBody>(seller, NewProduct("Primeiro"));
+        var second = await SellerFlow.CreatePublished<ProductBody>(seller, NewProduct("Segundo"));
 
         var page = await factory.CreateClient().GetFromJsonAsync<PageBody>("/products?page=1&pageSize=2");
 
         Assert.NotNull(page);
-        Assert.Equal([second!.Id, first!.Id], page.Items.Select(p => p.Id));
+        Assert.Equal([second.Id, first.Id], page.Items.Select(p => p.Id));
         Assert.Equal((1, 2), (page.Page, page.PageSize));
         Assert.True(page.TotalCount >= 2);
     }
@@ -156,7 +156,7 @@ public class ProductsApiTests(CatalogApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var created = await response.Content.ReadFromJsonAsync<DetailsBody>();
 
-        var product = await factory.CreateClient().GetFromJsonAsync<DetailsBody>($"/products/{created!.Id}");
+        var product = await seller.GetFromJsonAsync<DetailsBody>($"/products/{created!.Id}");
 
         Assert.NotNull(product);
         Assert.Equal(("eletronicos", "Sony", "WH-1000", "Used", 199.90m), (product.Category, product.Brand, product.Sku, product.Condition, product.OriginalPrice));
@@ -182,9 +182,8 @@ public class ProductsApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var tag = Guid.NewGuid().ToString("N")[..8];
-        async Task Publish(string name, decimal price, string category, bool freeShipping) =>
-            Assert.Equal(HttpStatusCode.Created, (await seller.PostAsJsonAsync("/products",
-                new { name = $"{name} {tag}", price, stock = 1, category, freeShipping })).StatusCode);
+        Task Publish(string name, decimal price, string category, bool freeShipping) =>
+            SellerFlow.CreatePublished<ProductBody>(seller, new { name = $"{name} {tag}", price, stock = 1, category, freeShipping });
         await Publish("Caixa de som", 400m, "eletronicos", false);
         await Publish("Fone", 150m, "eletronicos", true);
         await Publish("Fone gamer", 300m, "eletronicos", true);

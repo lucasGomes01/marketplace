@@ -26,6 +26,10 @@ public sealed class RequestPhotoUploadHandler(IProductRepository products, IPhot
         {
             return PhotoErrors.ProductNotFound; // produto de outro vendedor: nem confirma que existe
         }
+        if (!product.IsDraft)
+        {
+            return ProductErrors.NotDraft; // Fotos só mudam no Rascunho
+        }
         if (string.IsNullOrWhiteSpace(command.ContentType))
         {
             return Error.Validation("contentType", "contentType.required", "Content type is required.");

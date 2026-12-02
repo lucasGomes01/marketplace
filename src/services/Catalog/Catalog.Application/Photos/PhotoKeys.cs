@@ -14,5 +14,5 @@ internal static class PhotoKeys
 
 internal static class PhotoErrors
 {
-    public static readonly Error ProductNotFound = Error.NotFound("product.not_found", "Product not found.");
+    public static readonly Error ProductNotFound = ProductErrors.NotFound;
 }

@@ -13,7 +13,7 @@ public class QueryProductsHandlerTests
 
     private Product AddProduct(string name, decimal price = 10m, ProductDetails? details = null)
     {
-        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(price), 1, _clock, details);
+        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(price), 1, _clock, details).Published(_clock);
         _repository.Products.Add(product);
         _clock.Advance(TimeSpan.FromMinutes(1));
         return product;

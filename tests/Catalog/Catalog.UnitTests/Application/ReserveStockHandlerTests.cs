@@ -56,7 +56,7 @@ public class ReserveStockHandlerTests
 
     private Product AddProduct(string name, int stock)
     {
-        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(10m), stock, _clock);
+        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(10m), stock, _clock).Published(_clock);
         _store.Products[product.Id] = product;
         return product;
     }
@@ -109,6 +109,21 @@ public class ReserveStockHandlerTests
         Assert.Equal([gone.Id], rejected.ProductIds);
         Assert.Contains("indisponível", rejected.Reason);
         Assert.Equal(5, drill.Stock);
+    }
+
+    [Fact]
+    public async Task A_draft_is_not_on_sale_and_rejects_the_order()
+    {
+        var drill = AddProduct("Furadeira", 5);
+        var draft = Product.Create(Guid.CreateVersion7(), "Rascunho", null, Money.Create(1m), 5, _clock);
+        _store.Products[draft.Id] = draft;
+
+        await Handle(Order((drill, 1), (draft, 1)));
+
+        var rejected = Assert.IsType<StockRejected>(Assert.Single(_events.Published).Data);
+        Assert.Equal([draft.Id], rejected.ProductIds);
+        Assert.Equal("Produto indisponível (não está à venda)", rejected.Reason);
+        Assert.Equal((5, 5), (drill.Stock, draft.Stock));
     }
 
     [Fact]

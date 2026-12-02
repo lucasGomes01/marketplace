@@ -143,6 +143,11 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("Stock")
                         .HasColumnType("int");
 
@@ -187,6 +192,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("SellerId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("Products", (string)null);
                 });

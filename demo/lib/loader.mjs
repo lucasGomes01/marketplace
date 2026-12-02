@@ -36,7 +36,9 @@ export function buildPlan(catalog) {
     name: buyer.name,
     password: catalog.password,
   }))
-  return { sellers, buyers, orders: toOrders(catalog) }
+  // Fotos de cada produto (arquivos), enviadas pelo upload real antes de publicar o Rascunho.
+  const photos = Object.fromEntries(catalog.products.map((product) => [product.sku, product.photos ?? []]))
+  return { sellers, buyers, orders: toOrders(catalog), photos }
 }
 
 /** Etapas em que um envio pode parar (o seed avança até lá). */

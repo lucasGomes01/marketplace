@@ -28,6 +28,9 @@ public sealed record ProductResponse(
     public string? Brand { get; init; }
     public string? Sku { get; init; }
     public string Condition { get; init; } = nameof(ProductCondition.New);
+
+    /// <summary><c>Draft</c> (só o dono vê) ou <c>Published</c> (à venda).</summary>
+    public string Status { get; init; } = nameof(ProductStatus.Published);
     public IReadOnlyList<string> ImageUrls { get; init; } = [];
 
     /// <summary>Fotos na ordem da vitrine; a primeira é a Capa.</summary>
@@ -55,6 +58,7 @@ public sealed record ProductResponse(
         Brand = product.Brand,
         Sku = product.Sku,
         Condition = product.Condition.ToString(),
+        Status = product.Status.ToString(),
         ImageUrls = product.ImageUrls.ToList(),
         Images = product.Photos.Select(photo => ProductImageResponse.From(photo, photoUrls)).ToList(),
         OriginalPrice = product.OriginalPrice,

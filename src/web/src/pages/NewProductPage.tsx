@@ -158,14 +158,14 @@ export function NewProductPage() {
     setSubmitting(true)
     try {
       const product = await productsApi.create(built.product, token)
-      navigate(`/produtos/${product.id}`, { state: { published: true } })
+      navigate(`/vender/${product.id}/fotos`)
     } catch (error) {
       if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
         setFieldErrors(translateFieldErrors(error.fieldErrors, 'product'))
       } else if (error instanceof ApiError && error.status === 403) {
         setFormError('Sua conta ainda não pode vender. Recarregue a página e tente de novo.')
       } else {
-        setFormError('Não foi possível publicar agora. Tente novamente.')
+        setFormError('Não foi possível salvar agora. Tente novamente.')
       }
       setSubmitting(false)
     }
@@ -191,7 +191,7 @@ export function NewProductPage() {
     <div className="listing">
       <header className="listing__header">
         <h1>Anunciar um produto</h1>
-        <p className="muted">Quanto mais completo o anúncio, mais fácil para o comprador decidir. O produto aparece na vitrine assim que for publicado.</p>
+        <p className="muted">Quanto mais completo o anúncio, mais fácil para o comprador decidir. Depois você envia as fotos e publica: até lá o produto fica como rascunho, que só você vê.</p>
       </header>
 
       {formError ? (
@@ -429,7 +429,7 @@ export function NewProductPage() {
 
           <div className="listing__submit">
             <button type="submit" className="button button--primary button--large" disabled={submitting}>
-              {submitting ? 'Publicando…' : 'Publicar produto'}
+              {submitting ? 'Salvando…' : 'Continuar para as fotos'}
             </button>
           </div>
         </form>

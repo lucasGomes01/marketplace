@@ -56,12 +56,15 @@ test('foto enviada pela tela vira a Capa, sem GPS, e o imgproxy só aceita URL a
   await page.getByLabel('Nome do produto').fill(productName)
   await page.getByLabel('Preço (R$)').fill('349,90')
   await page.getByLabel('Estoque').fill('2')
-  await page.getByRole('button', { name: 'Publicar produto' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: productName })).toBeVisible()
+  await page.getByRole('button', { name: 'Continuar para as fotos' }).click()
 
-  // Envia a foto: o navegador faz o PUT direto no storage e a API confirma.
+  // Rascunho: Publicar só liga com Foto. O navegador faz o PUT direto no storage e a API confirma.
+  await expect(page.getByRole('heading', { level: 1, name: 'Fotos do produto' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Publicar' })).toBeDisabled()
   await page.getByLabel('Enviar foto').setInputFiles(photoPath)
-  await expect(page.getByText('Foto enviada! Ela já aparece na vitrine.')).toBeVisible()
+  await expect(page.getByText('Foto enviada!')).toBeVisible()
+  await page.getByRole('button', { name: 'Publicar' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: productName })).toBeVisible()
 
   // A vitrine mostra a Capa no cartão (o gateway guarda a listagem alguns segundos: recarrega até aparecer).
   const card = page.getByRole('article').filter({ hasText: productName })

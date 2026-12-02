@@ -79,6 +79,19 @@ public class CartApiTests(CartApiFactory factory)
     }
 
     [Fact]
+    public async Task A_draft_cannot_go_to_the_cart()
+    {
+        var (client, _) = factory.CreateBuyerClient();
+        var draft = factory.Catalog.AddDraft();
+
+        var response = await client.PostAsJsonAsync("/cart/items", new { productId = draft });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("product.not_found", await CodeOf(response));
+        Assert.Empty((await client.GetFromJsonAsync<CartBody>("/cart"))!.Items);
+    }
+
+    [Fact]
     public async Task More_than_the_stock_returns_400_on_quantity()
     {
         var (client, _) = factory.CreateBuyerClient();

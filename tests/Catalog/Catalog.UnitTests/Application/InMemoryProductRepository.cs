@@ -35,7 +35,8 @@ internal sealed class InMemoryProductRepository : IProductRepository
             && (filter.Condition is null || p.Condition == filter.Condition)
             && (filter.MinPrice is null || p.Price.Amount >= filter.MinPrice)
             && (filter.MaxPrice is null || p.Price.Amount <= filter.MaxPrice)
-            && (!filter.FreeShippingOnly || p.FreeShipping)).ToList();
+            && (!filter.FreeShippingOnly || p.FreeShipping)
+            && p.Status == ProductStatus.Published).ToList();
 
         var ordered = filter.Sort switch
         {

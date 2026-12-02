@@ -1,5 +1,5 @@
 using System.Net;
-using System.Net.Http.Headers;
+using static Catalog.IntegrationTests.SellerFlow;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,8 +14,6 @@ namespace Catalog.IntegrationTests;
 [Collection(CatalogApiCollection.Name)]
 public class ProductPhotosApiTests(CatalogApiFactory factory)
 {
-    private sealed record UploadBody(Guid UploadId, string UploadUrl);
-
     private sealed record UrlsBody(string Thumb, string Card, string Large);
 
     private sealed record ImageBody(Guid Id, int Width, int Height, UrlsBody Urls);
@@ -24,38 +22,11 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
 
     private sealed record PageBody(List<ProductBody> Items);
 
-    /// <summary>Foto real de 1200×900 (a mesma do E2E, ligada ao projeto em <c>Fixtures/</c>).</summary>
-    private static byte[] Photo() => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "foto-com-gps.jpg"));
-
     private static async Task<ProductBody> CreateProduct(HttpClient seller)
     {
         var response = await seller.PostAsJsonAsync("/products", new { name = "Cafeteira", price = 299.90m, stock = 2 });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<ProductBody>())!;
-    }
-
-    /// <summary>O PUT que o navegador faz na URL pré-assinada: direto no storage, sem token da API.</summary>
-    private static async Task<HttpResponseMessage> PutToStorage(string uploadUrl, byte[] file, string contentType)
-    {
-        using var http = new HttpClient();
-        var content = new ByteArrayContent(file);
-        content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-        return await http.PutAsync(uploadUrl, content);
-    }
-
-    private static async Task<UploadBody> RequestUpload(HttpClient seller, Guid productId, byte[] file, string contentType = "image/jpeg")
-    {
-        var response = await seller.PostAsJsonAsync($"/products/{productId}/photos/uploads", new { contentType, size = file.Length });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<UploadBody>())!;
-    }
-
-    private static async Task UploadPhoto(HttpClient seller, Guid productId, byte[] file)
-    {
-        var upload = await RequestUpload(seller, productId, file);
-        Assert.Equal(HttpStatusCode.OK, (await PutToStorage(upload.UploadUrl, file, "image/jpeg")).StatusCode);
-        var confirm = await seller.PostAsJsonAsync($"/products/{productId}/photos", new { uploadId = upload.UploadId });
-        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
     }
 
     private async Task<bool> ExistsInStorage(string key)
@@ -98,7 +69,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
         var photo = await confirm.Content.ReadFromJsonAsync<ImageBody>();
         Assert.Equal((1200, 900), (photo!.Width, photo.Height));
 
-        var shown = await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{product.Id}");
+        var shown = await seller.GetFromJsonAsync<ProductBody>($"/products/{product.Id}");
         Assert.Equal(photo, Assert.Single(shown!.Images));
         Assert.Empty(shown.ImageUrls); // expand: o campo antigo continua no contrato
 
@@ -128,7 +99,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
         var hash = Convert.ToHexStringLower(SHA256.HashData(file));
         await UploadPhoto(seller, product.Id, file);
 
-        var urls = Assert.Single((await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{product.Id}"))!.Images).Urls;
+        var urls = Assert.Single((await seller.GetFromJsonAsync<ProductBody>($"/products/{product.Id}"))!.Images).Urls;
 
         var source = $"plain/s3://{CatalogApiFactory.StorageBucket}/products/{product.Id}/{hash}.jpg";
         foreach (var (url, size) in new[] { (urls.Thumb, 160), (urls.Card, 400), (urls.Large, 1200) })
@@ -144,6 +115,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
         await UploadPhoto(seller, product.Id, Photo());
+        await Publish(seller, product.Id);
 
         var page = await factory.CreateClient().GetFromJsonAsync<PageBody>("/products?pageSize=50");
 
@@ -176,6 +148,6 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
         var response = await seller.PostAsJsonAsync($"/products/{product.Id}/photos", new { uploadId = upload.UploadId });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.Empty((await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{product.Id}"))!.Images);
+        Assert.Empty((await seller.GetFromJsonAsync<ProductBody>($"/products/{product.Id}"))!.Images);
     }
 }

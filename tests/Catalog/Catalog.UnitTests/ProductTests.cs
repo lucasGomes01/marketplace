@@ -314,4 +314,57 @@ public class ProductTests
         Assert.Equal($"products/{product.Id}/bbb.png", second.Key);
         Assert.Equal(Now, second.CreatedAt);
     }
+
+    [Fact]
+    public void A_new_product_is_a_draft()
+    {
+        Assert.Equal(ProductStatus.Draft, Create().Status);
+    }
+
+    [Fact]
+    public void Publishing_a_draft_with_a_photo_puts_it_on_sale()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        _clock.Advance(TimeSpan.FromMinutes(5));
+
+        product.Publish(_clock);
+
+        Assert.Equal(ProductStatus.Published, product.Status);
+        Assert.Equal(Now.AddMinutes(5), product.UpdatedAt);
+    }
+
+    [Fact]
+    public void A_draft_without_photos_cannot_be_published()
+    {
+        var product = Create();
+
+        var error = Assert.Throws<DomainException>(() => product.Publish(_clock));
+
+        Assert.IsNotType<ProductStateException>(error);
+        Assert.Equal("images", error.Field);
+        Assert.Equal(ProductStatus.Draft, product.Status);
+    }
+
+    [Fact]
+    public void Publishing_is_one_way()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        product.Publish(_clock);
+
+        Assert.Throws<ProductStateException>(() => product.Publish(_clock));
+        Assert.Equal(ProductStatus.Published, product.Status);
+    }
+
+    [Fact]
+    public void Photos_only_change_while_the_product_is_a_draft()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        product.Publish(_clock);
+
+        Assert.Throws<ProductStateException>(() => product.AddPhoto($"products/{product.Id}/bbb.jpg", "bbb", 800, 800, _clock));
+        Assert.Single(product.Photos);
+    }
 }

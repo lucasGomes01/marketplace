@@ -69,6 +69,11 @@ No `compra`, o tempo até confirmar cresce sob carga (mediana 0,5 s → p95 4,6 
 
 - O k6, o Docker e os serviços disputam a mesma CPU: o número vale para **esta máquina** e serve para comparar
   antes/depois de uma mudança, não para prever produção.
+- Produtos de carga seguem o caminho do Seller (T-032b): no `setup`, cada um nasce Rascunho, recebe uma Foto
+  (`fixtures/foto.png`, PNG 600×600 de 1 KB) e é publicado — sem isso não apareceria na vitrine nem poderia ser
+  comprado. A URL de upload é assinada para `localhost:8333` (o host que o navegador enxerga); como o k6 roda dentro
+  da rede do Docker, o PUT vai a `seaweedfs:8333` com o header `Host: localhost:8333` forçado, que é o que a assinatura
+  SigV4 confere (`STORAGE_URL` troca o endereço interno).
 - Contas são criadas no `setup` (uma vez). Login a cada iteração mediria o hash de senha, que é lento de propósito.
 - Cada execução cria contas e produtos novos (sufixo único); a vitrine local acumula produtos "Carga …".
   Depois de uma carga, `demo/seed-demo.sh --reset` volta a vitrine ao estado de demo (ver `demo/README.md`).

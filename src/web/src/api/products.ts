@@ -2,6 +2,9 @@ import { ApiError, apiFetch } from './client'
 
 export type ProductCondition = 'New' | 'Used' | 'Refurbished'
 
+/** Rascunho (só o dono vê) ou Publicado (à venda). */
+export type ProductStatus = 'Draft' | 'Published'
+
 export interface ProductAttribute {
   name: string
   value: string
@@ -29,6 +32,8 @@ export interface Product {
   currency: string
   stock: number
   createdAt: string
+  /** Sem o campo, conta como Publicado (só o dono recebe Rascunhos). */
+  status?: ProductStatus
   // Detalhes do anúncio (T-028). Opcionais no tipo: a página funciona com um produto só com o essencial.
   category?: string
   brand?: string | null
@@ -102,10 +107,17 @@ export const productsApi = {
   list: (page: number, pageSize: number, signal?: AbortSignal, filter: ProductFilter = {}) =>
     apiFetch<Page<Product>>(`/api/products?${listQuery(page, pageSize, filter)}`, { signal }),
 
-  get: (id: string, signal?: AbortSignal) => apiFetch<Product>(`/api/products/${encodeURIComponent(id)}`, { signal }),
+  /** Com o token do dono, também devolve o Rascunho dele; para os outros, Rascunho é 404. */
+  get: (id: string, signal?: AbortSignal, token?: string | null) =>
+    apiFetch<Product>(`/api/products/${encodeURIComponent(id)}`, { signal, token }),
 
+  /** Cria o produto como Rascunho. */
   create: (product: NewProduct, token: string) =>
     apiFetch<Product>('/api/products', { method: 'POST', body: product, token }),
+
+  /** Põe o Rascunho à venda (precisa de ao menos uma Foto). */
+  publish: (id: string, token: string) =>
+    apiFetch<Product>(`/api/products/${encodeURIComponent(id)}/publish`, { method: 'POST', token }),
 
   /**
    * Envia uma Foto: pede a URL assinada, faz o PUT do arquivo direto no storage (não passa pela API) e confirma.

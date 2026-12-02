@@ -728,7 +728,33 @@ select.field__input {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Vendedor dono do produto: "Enviar foto" (o input de arquivo fica dentro do rótulo, escondido). */
+/* Tela de Fotos do Rascunho: miniaturas, "Enviar foto" (o input de arquivo fica dentro do rótulo, escondido) e Publicar. */
+.product-photos__name {
+  font-weight: 600;
+}
+
+.product-photos__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-photos__list img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.product-photos__publish {
+  margin-top: 24px;
+}
+
 .photo-upload {
   margin-top: 16px;
 }

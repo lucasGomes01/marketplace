@@ -5,7 +5,6 @@ import { ApiError } from '../api/client'
 import { discountPercent, productsApi, stockLabel, type Product } from '../api/products'
 import { categoryLabel, conditionLabel } from '../catalog/categories'
 import { AddToCartButton } from '../components/AddToCartButton'
-import { PhotoUploadButton } from '../components/PhotoUploadButton'
 import { ProductCard } from '../components/ProductCard'
 import { ProductGallery } from '../components/ProductGallery'
 import { Price } from '../components/Price'
@@ -127,12 +126,6 @@ export function ProductPage() {
           </ul>
 
           <AddToCartButton product={product} />
-          <PhotoUploadButton
-            product={product}
-            onUploaded={(photo) =>
-              setResult({ id, load: { status: 'ready', product: { ...product, images: [...(product.images ?? []), photo] } } })
-            }
-          />
 
           <div className="seller-box">
             <StoreIcon size={22} />

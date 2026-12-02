@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/render'
 import { server } from '../test/server'
+import { sellerUserId } from '../test/tokens'
 
 async function fillForm(user: ReturnType<typeof renderApp>['user'], { price = '1.234,56', stock = '7' } = {}) {
   await user.type(await screen.findByLabelText('Nome do produto'), 'Parafusadeira 12V')
@@ -30,27 +31,28 @@ describe('NewProductPage', () => {
     expect(await screen.findByLabelText('Nome do produto')).toBeInTheDocument()
   })
 
-  it('publishes the product and shows its page', async () => {
+  it('saves a draft and goes to the photos step', async () => {
     let sent: unknown
     server.use(
       http.post('/api/products', async ({ request }) => {
         sent = await request.json()
         return HttpResponse.json(
-          { id: 'new-1', sellerId: 's1', name: 'Parafusadeira 12V', description: 'Bateria de lítio', price: 1234.56, currency: 'BRL', stock: 7, createdAt: new Date().toISOString() },
+          { id: 'new-1', sellerId: sellerUserId, name: 'Parafusadeira 12V', description: 'Bateria de lítio', price: 1234.56, currency: 'BRL', stock: 7, createdAt: new Date().toISOString(), status: 'Draft' },
           { status: 201 },
         )
       }),
       http.get('/api/products/new-1', () =>
-        HttpResponse.json({ id: 'new-1', sellerId: 's1', name: 'Parafusadeira 12V', description: 'Bateria de lítio', price: 1234.56, currency: 'BRL', stock: 7, createdAt: new Date().toISOString() }),
+        HttpResponse.json({ id: 'new-1', sellerId: sellerUserId, name: 'Parafusadeira 12V', description: 'Bateria de lítio', price: 1234.56, currency: 'BRL', stock: 7, createdAt: new Date().toISOString(), status: 'Draft', images: [] }),
       ),
     )
     const { user } = renderApp('/vender/novo', { loggedIn: true })
 
     await fillForm(user)
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Parafusadeira 12V' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Produto publicado!')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fotos do produto' })).toBeInTheDocument()
+    expect(screen.getByText('Parafusadeira 12V')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled()
     expect(sent).toEqual({ name: 'Parafusadeira 12V', description: 'Bateria de lítio', price: 1234.56, stock: 7, condition: 'New' })
   })
 
@@ -79,9 +81,9 @@ describe('NewProductPage', () => {
     await user.type(screen.getByLabelText('Peso (g)'), '1200')
     await user.type(screen.getByLabelText('Garantia (meses)'), '6')
     await user.click(screen.getByRole('checkbox', { name: /Oferecer frete grátis/ }))
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Parafusadeira 12V' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fotos do produto' })).toBeInTheDocument()
     expect(sent).toEqual({
       name: 'Parafusadeira 12V',
       description: 'Bateria de lítio',
@@ -121,7 +123,7 @@ describe('NewProductPage', () => {
     await fillForm(user)
     await user.type(screen.getByLabelText('Preço original (R$)'), '10')
     await user.type(screen.getByLabelText('Endereço da foto 1'), 'foto.jpg')
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
     expect(await screen.findByText('O preço original precisa ser maior que o preço de venda.')).toBeInTheDocument()
     expect(screen.getByText('Use endereços completos de imagem, começando com https://.')).toBeInTheDocument()
@@ -137,7 +139,7 @@ describe('NewProductPage', () => {
     const { user } = renderApp('/vender/novo', { loggedIn: true })
 
     await fillForm(user, { price: 'abc' })
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
     expect(await screen.findByText('Informe um preço válido, por exemplo 199,90.')).toBeInTheDocument()
     expect(called).toBe(false)
@@ -158,7 +160,7 @@ describe('NewProductPage', () => {
     const { user } = renderApp('/vender/novo', { loggedIn: true })
 
     await fillForm(user, { price: '0' })
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
     expect(await screen.findByText('O preço precisa ser maior que zero.')).toBeInTheDocument()
     expect(screen.getByText('O estoque não pode ser negativo.')).toBeInTheDocument()
@@ -183,7 +185,7 @@ describe('NewProductPage', () => {
     // Colado, não digitado: 530 teclas estouravam o tempo do teste com a máquina carregada.
     await user.click(screen.getByLabelText('Endereço da foto 1'))
     await user.paste(`https://cdn.example.com/${'a'.repeat(500)}.webp`)
-    await user.click(screen.getByRole('button', { name: 'Publicar produto' }))
+    await user.click(screen.getByRole('button', { name: 'Continuar para as fotos' }))
 
     expect(await screen.findByText(
       'Endereço de foto inválido: use o endereço completo da imagem, começando com https://, com até 500 caracteres.',
