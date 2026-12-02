@@ -122,8 +122,9 @@ a ponta passam a enviar Fotos pelo mesmo caminho que o Seller.
   ```
 - **O PUT pré-assinado não limita tamanho** (provado no protótipo). Por isso tamanho e tipo são conferidos de novo na
   confirmação. O `Content-Type` fica preso na assinatura (um tipo diferente dá 403).
-- **Dimensões:** `SixLabors.ImageSharp` 4.1.4, só `Image.Identify` (as versões abaixo de 3.2.0 e de 4.1.2 têm alertas
-  altos). Dependência nova, justificada nesta tarefa e na ADR-009.
+- **Dimensões:** leitor de cabeçalho próprio (JPEG SOFn, PNG IHDR, WebP VP8/VP8L/VP8X), sem dependência. Era
+  `SixLabors.ImageSharp` 4.1.4, mas as versões sem alerta (3.2+ e 4.x) exigem chave de licença em build Release;
+  trocado por decisão do dono em 2026-12-02 (ADR-009, "Revisão").
 - **imgproxy:** lê do S3 (`IMGPROXY_USE_S3`), com `IMGPROXY_STRIP_METADATA=true`, URLs só assinadas (`/insecure` dá
   403) e limite de resolução de origem. Fica sem porta exposta, atrás do Gateway.
 - **Gateway:** nova rota `/img/**` → imgproxy, com `Cache-Control: public, max-age=31536000, immutable`. O PUT do
@@ -225,3 +226,5 @@ a ponta passam a enviar Fotos pelo mesmo caminho que o Seller.
 - 2026-12-01 (`/to-tickets`): fatias redivididas com o dono em T-032a–f (*expand → contract*): a T-032a antiga juntava
   infra, ciclo de vida e a adaptação de todos os clientes, e não cabia numa janela de contexto. A T-029 passa a
   depender da T-032b, onde nasce o `Publish`.
+- 2026-12-02 (T-032a): o ImageSharp exige chave de licença da Six Labors em build Release nas versões sem alerta
+  (3.2+ e 4.x). O dono decidiu trocá-lo por um leitor de cabeçalho próprio (`ImageHeaderInspector`); ADR-009 revista.

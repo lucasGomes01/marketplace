@@ -25,4 +25,9 @@
     <ProjectReference Include="..\..\..\src\services\Catalog\Catalog.Api\Catalog.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Foto real (1200×900, com GPS no EXIF), a mesma do E2E de Fotos. -->
+    <None Include="..\..\..\e2e\fixtures\foto-com-gps.jpg" Link="Fixtures\foto-com-gps.jpg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -4,8 +4,6 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using Amazon.S3;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Catalog.IntegrationTests;
 
@@ -26,13 +24,8 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
 
     private sealed record PageBody(List<ProductBody> Items);
 
-    private static byte[] Jpeg(int width, int height)
-    {
-        using var image = new Image<Rgb24>(width, height, new Rgb24(11, 92, 107));
-        using var stream = new MemoryStream();
-        image.SaveAsJpeg(stream);
-        return stream.ToArray();
-    }
+    /// <summary>Foto real de 1200×900 (a mesma do E2E, ligada ao projeto em <c>Fixtures/</c>).</summary>
+    private static byte[] Photo() => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "foto-com-gps.jpg"));
 
     private static async Task<ProductBody> CreateProduct(HttpClient seller)
     {
@@ -93,7 +86,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
-        var file = Jpeg(1600, 1200);
+        var file = Photo();
         var hash = Convert.ToHexStringLower(SHA256.HashData(file));
 
         var upload = await RequestUpload(seller, product.Id, file);
@@ -103,7 +96,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
         var photo = await confirm.Content.ReadFromJsonAsync<ImageBody>();
-        Assert.Equal((1600, 1200), (photo!.Width, photo.Height));
+        Assert.Equal((1200, 900), (photo!.Width, photo.Height));
 
         var shown = await factory.CreateClient().GetFromJsonAsync<ProductBody>($"/products/{product.Id}");
         Assert.Equal(photo, Assert.Single(shown!.Images));
@@ -118,7 +111,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
-        var file = Jpeg(800, 800);
+        var file = Photo();
         var upload = await RequestUpload(seller, product.Id, file, "image/jpeg");
 
         var response = await PutToStorage(upload.UploadUrl, file, "image/png");
@@ -131,7 +124,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
-        var file = Jpeg(1000, 1000);
+        var file = Photo();
         var hash = Convert.ToHexStringLower(SHA256.HashData(file));
         await UploadPhoto(seller, product.Id, file);
 
@@ -150,12 +143,12 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
-        await UploadPhoto(seller, product.Id, Jpeg(700, 700));
+        await UploadPhoto(seller, product.Id, Photo());
 
         var page = await factory.CreateClient().GetFromJsonAsync<PageBody>("/products?pageSize=50");
 
         var listed = Assert.Single(page!.Items, p => p.Id == product.Id);
-        Assert.Equal((700, 700), (Assert.Single(listed.Images).Width, listed.Images[0].Height));
+        Assert.Equal((1200, 900), (Assert.Single(listed.Images).Width, listed.Images[0].Height));
     }
 
     [Fact]
@@ -164,7 +157,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
         var (owner, _) = factory.CreateSellerClient();
         var (otherSeller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(owner);
-        var upload = await RequestUpload(owner, product.Id, Jpeg(700, 700));
+        var upload = await RequestUpload(owner, product.Id, Photo());
         var request = new { contentType = "image/jpeg", size = 1000 };
 
         Assert.Equal(HttpStatusCode.NotFound, (await otherSeller.PostAsJsonAsync($"/products/{product.Id}/photos/uploads", request)).StatusCode);
@@ -178,7 +171,7 @@ public class ProductPhotosApiTests(CatalogApiFactory factory)
     {
         var (seller, _) = factory.CreateSellerClient();
         var product = await CreateProduct(seller);
-        var upload = await RequestUpload(seller, product.Id, Jpeg(700, 700));
+        var upload = await RequestUpload(seller, product.Id, Photo());
 
         var response = await seller.PostAsJsonAsync($"/products/{product.Id}/photos", new { uploadId = upload.UploadId });
 

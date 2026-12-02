@@ -25,7 +25,7 @@ public static class DependencyInjection
         services.Configure<StorageOptions>(configuration.GetSection("Storage"));
         services.Configure<ImgproxyOptions>(configuration.GetSection("Imgproxy"));
         services.AddSingleton<IPhotoStorage, S3PhotoStorage>();
-        services.AddSingleton<IImageInspector, ImageSharpInspector>();
+        services.AddSingleton<IImageInspector, ImageHeaderInspector>();
         services.AddSingleton<IPhotoUrls, ImgproxyPhotoUrls>();
 
         // Eventos: stock.reserved/stock.rejected vão pelo outbox (mesma transação da reserva) e o consumo de

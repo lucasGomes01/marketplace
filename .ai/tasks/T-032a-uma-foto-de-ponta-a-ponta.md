@@ -2,7 +2,7 @@
 
 - **Serviço:** Infra + Catalog + Gateway + Web
 - **Depende de:** T-030, T-031
-- **Status:** doing
+- **Status:** done
 - **Triage:** ready-for-agent
 
 ## Objetivo
@@ -26,7 +26,7 @@ ciclo de vida do produto não muda, então seed, k6 e E2E continuam verdes sem m
 - [x] O Gateway encaminha `/img/**` ao imgproxy com `Cache-Control: public, max-age=31536000, immutable`.
 - [x] No web, o Seller dono vê "Enviar foto" na página do próprio produto. Enviada a Foto, o cartão da vitrine mostra
       a Capa (`card`), e cai no `imageUrls` quando o produto não tem Foto.
-- [ ] E2E: uma foto com GPS no EXIF, enviada pela tela, aparece no cartão; a Variação baixada pelo `/img/**` não tem
+- [x] E2E: uma foto com GPS no EXIF, enviada pela tela, aparece no cartão; a Variação baixada pelo `/img/**` não tem
       GPS; a mesma URL sem assinatura dá 403.
 
 ## Testes esperados
@@ -46,8 +46,8 @@ ciclo de vida do produto não muda, então seed, k6 e E2E continuam verdes sem m
 - Dois clientes S3, padrão do protótipo 02: um no endereço interno (`Storage:ServiceUrl`), que conversa com o
   storage, e outro no público (`Storage:PublicUrl`), que **só assina**. `ForcePathStyle` nos dois.
 - O PUT pré-assinado não limita tamanho; a conferência fica para a confirmação (os limites vêm na T-032c).
-- Dimensões com `SixLabors.ImageSharp` 4.1.4 (`Image.Identify`). É uma dependência nova (ADR-009), porque as
-  versões abaixo de 3.2.0 e de 4.1.2 têm alertas altos.
+- ~~Dimensões com `SixLabors.ImageSharp` 4.1.4 (`Image.Identify`).~~ Trocado pelo leitor de cabeçalho próprio
+  (ver a nota de 2026-12-02 abaixo).
 - Atualizar o CLAUDE.md (containers que devem existir, portas) e o `context/architecture.md`.
 - 2026-12-01 (implementação): **bloqueio de licença do ImageSharp.** O 4.1.4 (e também o 3.2.x, as únicas linhas sem
   alerta) exige chave da Six Labors em build **Release**: sem `SixLaborsLicenseKey`/`sixlabors.lic` o build falha
@@ -64,3 +64,11 @@ ciclo de vida do produto não muda, então seed, k6 e E2E continuam verdes sem m
   `Content-Type`. Hash = SHA-256 completo (64 hex). Imagens fixadas: `chrislusf/seaweedfs:4.55`,
   `ghcr.io/imgproxy/imgproxy:v4.0.25`. Rota `/img/**` só GET/HEAD, com o `Cache-Control` imutável só em sucesso.
 - Fixture do E2E `e2e/fixtures/foto-com-gps.jpg` (1200×900, EXIF com câmera "E2E-CAMERA" e GPS), gerada uma vez.
+  Os testes de integração do Catalog usam a mesma foto (ligada ao projeto em `Fixtures/`).
+- 2026-12-02: **o dono decidiu a opção (b).** O ImageSharp saiu da solution; as dimensões vêm do
+  `ImageHeaderInspector` (Catalog.Infrastructure/Photos): JPEG (SOFn, pulando APPn/EXIF), PNG (IHDR) e WebP
+  (VP8/VP8L/VP8X), só leituras dentro do arquivo, sem dependência. Testes unitários com amostras montadas byte a byte
+  (`ImageHeaderInspectorTests`). ADR-009 revista. `dotnet build -c Release` sem erro; imagens construídas, compose
+  com `--profile apps` no ar e os E2E (`fotos`, `checkout`, `tema`) verdes. Tarefa `done`.
+- 2026-12-02: o teste "explains a photo address the API refused…" do `NewProductPage` estourava 15 s na suíte
+  inteira com a máquina carregada (digitava 530 teclas); agora cola o texto.

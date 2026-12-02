@@ -2,7 +2,13 @@
 
 > Mais recente no topo. Cada entrada: data, tarefa, o que foi feito, pendências/alertas.
 
-## 2026-12-01 — T-032a Uma Foto de ponta a ponta (expand) — **doing, bloqueada pela licença do ImageSharp**
+## 2026-12-02 — T-032a Uma Foto de ponta a ponta (expand) — done
+- Licença resolvida pelo dono: o ImageSharp saiu (3.2+/4.x exigem chave em Release) e as dimensões vêm do
+  `ImageHeaderInspector` próprio (JPEG/PNG/WebP só pelo cabeçalho). ADR-009 revista. Build Release limpo.
+- Compose com `--profile apps` no ar (13 containers) e E2E `fotos`, `checkout` e `tema` verdes.
+- Próximas: T-032b (Rascunho e Publicar) e T-032e (galeria), as duas desbloqueadas.
+
+## 2026-12-01 — T-032a Uma Foto de ponta a ponta (expand) — primeira passada (bloqueada pela licença do ImageSharp)
 - Compose: `seaweedfs` (:8333), `media-init` (bucket `media`, CORS 5173/4173, `tmp/` em 1 dia; `Exited (0)`) e `imgproxy`
   (sem porta). Credenciais e chave/sal no `.env` (**copie as novas variáveis do `.env.example`**).
 - Catalog: `POST /products/{id}/photos/uploads` → PUT pré-assinado direto no storage → `POST /products/{id}/photos`;

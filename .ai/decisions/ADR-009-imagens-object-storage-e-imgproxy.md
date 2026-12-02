@@ -2,7 +2,8 @@
 
 - **Data:** 2026-12-01
 - **Status:** aceita (decidida em `.scratch/produto-real/issues/02`, provada no protótipo `prototipo-02-imagens`;
-  implementação na fase C do mapa "produto real", T-032)
+  implementação na fase C do mapa "produto real", T-032). Revista em 2026-12-02: leitor de cabeçalho próprio no
+  lugar do ImageSharp (ver "Revisão" no fim).
 
 ## Contexto
 Hoje o Product guarda `ImageUrls`, uma lista de URLs digitadas. Não há upload. Os produtos de demo (T-030d) apontam
@@ -41,6 +42,15 @@ Tudo isso sem custo, rodando no compose.
   o E2E passam a enviar Fotos pelo fluxo real. A pasta `public/demo/fotos` sai do web.
 - O k6 roda dentro da rede do Docker e precisa enviar o PUT ao endereço interno, forçando o `Host` público da
   assinatura.
-- Ler as dimensões usa `SixLabors.ImageSharp` ≥ 4.1.2 (as versões anteriores têm alertas altos).
+- Ler as dimensões usa um **leitor de cabeçalho próprio** (`ImageHeaderInspector` no Catalog.Infrastructure, atrás
+  da porta `IImageInspector`): JPEG (marcadores SOFn), PNG (IHDR) e WebP (VP8, VP8L, VP8X), sem decodificar a imagem
+  e sem dependência. Qualquer outro arquivo não é imagem.
+
+## Revisão 2026-12-02 (decidida pelo dono)
+A versão original desta ADR previa `SixLabors.ImageSharp` ≥ 4.1.2 (`Image.Identify`), porque as versões abaixo de
+3.2.0 e de 4.1.2 têm alertas altos. Na implementação (T-032a) vimos que as linhas sem alerta, **3.2+ e 4.x, exigem
+uma chave de licença da Six Labors em build Release**: sem ela, `dotnet build -c Release`, o CI e a imagem Docker do
+Catalog falham (em Debug só avisa). O dono decidiu tirar o ImageSharp e ler só o cabeçalho com código próprio: só
+precisamos de formato, largura e altura, e o imgproxy já faz todo o processamento de imagem.
 - Ir para a nuvem só muda a configuração: Cloudflare R2 no lugar do SeaweedFS (sem custo de saída), e o mesmo
   imgproxy atrás do cache da Cloudflare.
