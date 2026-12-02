@@ -1,6 +1,12 @@
 import { http, HttpResponse } from 'msw'
-import type { NewProduct, Product } from '../api/products'
-import { buyerToken } from './tokens'
+import type { NewProduct, Product, ProductImage } from '../api/products'
+import { buyerToken, userIdFromAuthorization } from './tokens'
+
+/** Host do storage falso: as URLs de upload apontam para ele, não para a API. */
+const fakeStorage = 'http://storage.test'
+
+/** Envios pedidos na API falsa: o tipo assinado e o que chegou no PUT. */
+const uploads = new Map<string, { contentType: string; bytes: Uint8Array | null }>()
 
 /** Produtos da API falsa (mais recente primeiro, como a API real). */
 export const sampleProducts: Product[] = [
@@ -55,6 +61,7 @@ let products: Product[] = []
 
 export function resetFakeProducts(items: Product[] = sampleProducts) {
   products = items.map((p) => ({ ...p }))
+  uploads.clear()
 }
 resetFakeProducts()
 
@@ -65,6 +72,15 @@ export const manyProducts = (count: number): Product[] =>
     id: `gen-${i + 1}`,
     name: `Produto ${i + 1}`,
   }))
+
+/** Sem status, o produto de exemplo conta como Publicado. */
+const isPublished = (product: Product) => (product.status ?? 'Published') === 'Published'
+
+const notFound = () =>
+  HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+
+const notDraft = () =>
+  HttpResponse.json({ status: 409, title: 'Only a draft can be changed this way.', code: 'product.not_draft' }, { status: 409 })
 
 /** Produto atual da API falsa (o carrinho falso consulta aqui, como o Cart real consulta o Catalog). */
 export const findFakeProduct = (id: string) => products.find((p) => p.id === id)
@@ -84,6 +100,7 @@ export const productHandlers = [
 
     const matching = products.filter(
       (p) =>
+        isPublished(p) &&
         (!q || p.name.toLowerCase().includes(q) || (p.brand ?? '').toLowerCase().includes(q)) &&
         (!category || (p.category ?? 'outros') === category) &&
         (!condition || (p.condition ?? 'New') === condition) &&
@@ -99,11 +116,34 @@ export const productHandlers = [
     return HttpResponse.json({ items, page, pageSize, totalCount: matching.length })
   }),
 
-  http.get('/api/products/:id', ({ params }) => {
+  http.get('/api/products/:id', ({ request, params }) => {
     const product = products.find((p) => p.id === params.id)
-    return product
-      ? HttpResponse.json(product)
-      : HttpResponse.json({ status: 404, title: 'Product not found.', code: 'product.not_found' }, { status: 404 })
+    // Rascunho: só o dono vê; para os outros (inclusive sem token) é 404, como na API real.
+    const visible =
+      product && (isPublished(product) || product.sellerId === userIdFromAuthorization(request.headers.get('Authorization')))
+    return visible ? HttpResponse.json(product) : notFound()
+  }),
+
+  http.post('/api/products/:id/publish', ({ request, params }) => {
+    const userId = userIdFromAuthorization(request.headers.get('Authorization'))
+    if (!userId) {
+      return new HttpResponse(null, { status: 401 })
+    }
+    const product = products.find((p) => p.id === params.id)
+    if (!product || product.sellerId !== userId) {
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft()
+    }
+    if (!product.images?.length) {
+      return HttpResponse.json(
+        { status: 422, title: 'Add at least one photo before publishing.', code: 'product.photo_required' },
+        { status: 422 },
+      )
+    }
+    product.status = 'Published'
+    return HttpResponse.json(product)
   }),
 
   http.post('/api/products', async ({ request }) => {
@@ -118,7 +158,8 @@ export const productHandlers = [
     const product: Product = {
       ...body,
       id: `new-${products.length + 1}`,
-      sellerId: 's1',
+      sellerId: userIdFromAuthorization(auth) ?? 's1',
+      status: 'Draft',
       name: body.name.trim(),
       description: body.description?.trim() || null,
       currency: 'BRL',
@@ -131,5 +172,67 @@ export const productHandlers = [
     }
     products.unshift(product)
     return HttpResponse.json(product, { status: 201 })
+  }),
+
+  // Fotos (ADR-009): pedir a URL, PUT direto no storage falso e confirmar.
+  http.post('/api/products/:id/photos/uploads', async ({ request, params }) => {
+    const product = products.find((p) => p.id === params.id)
+    const userId = userIdFromAuthorization(request.headers.get('Authorization'))
+    if (!userId) {
+      return new HttpResponse(null, { status: 401 })
+    }
+    if (!product || product.sellerId !== userId) {
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft() // Fotos só mudam no Rascunho
+    }
+    const { contentType } = (await request.json()) as { contentType: string }
+    const uploadId = `up-${uploads.size + 1}`
+    uploads.set(uploadId, { contentType, bytes: null })
+    return HttpResponse.json({ uploadId, uploadUrl: `${fakeStorage}/media/tmp/${product.id}/${uploadId}` })
+  }),
+
+  http.put(`${fakeStorage}/media/tmp/:productId/:uploadId`, async ({ request, params }) => {
+    const upload = uploads.get(String(params.uploadId))
+    // A assinatura amarra o Content-Type: outro tipo dá 403, como no S3.
+    if (!upload || request.headers.get('Content-Type') !== upload.contentType) {
+      return new HttpResponse(null, { status: 403 })
+    }
+    upload.bytes = new Uint8Array(await request.arrayBuffer())
+    return new HttpResponse(null, { status: 200 })
+  }),
+
+  http.post('/api/products/:id/photos', async ({ request, params }) => {
+    const product = products.find((p) => p.id === params.id)
+    if (!product || product.sellerId !== userIdFromAuthorization(request.headers.get('Authorization'))) {
+      return notFound()
+    }
+    if (isPublished(product)) {
+      return notDraft()
+    }
+    const { uploadId } = (await request.json()) as { uploadId: string }
+    const bytes = uploads.get(uploadId)?.bytes
+    const isJpeg = bytes && bytes[0] === 0xff && bytes[1] === 0xd8
+    if (!isJpeg) {
+      return HttpResponse.json(
+        { status: 422, title: 'The file is not a supported image.', code: 'photo.not_an_image' },
+        { status: 422 },
+      )
+    }
+    const n = (product.images?.length ?? 0) + 1
+    const image: ProductImage = {
+      id: `img-${n}`,
+      width: 1200,
+      height: 900,
+      urls: Object.fromEntries(
+        (['thumb', 'card', 'large'] as const).map((variation, i) => {
+          const size = [160, 400, 1200][i]
+          return [variation, `/img/fake/rs:fit:${size}:${size}/${product.id}/${n}`]
+        }),
+      ) as ProductImage['urls'],
+    }
+    product.images = [...(product.images ?? []), image]
+    return HttpResponse.json(image)
   }),
 ]

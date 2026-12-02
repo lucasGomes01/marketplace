@@ -17,7 +17,7 @@ public sealed record ListProductsQuery(int? Page, int? PageSize)
     public string? Sort { get; init; }
 }
 
-public sealed class ListProductsHandler(IProductRepository products)
+public sealed class ListProductsHandler(IProductRepository products, IPhotoUrls photoUrls)
     : IHandler<ListProductsQuery, PagedResponse<ProductResponse>>
 {
     public const int DefaultPageSize = 20;
@@ -46,7 +46,7 @@ public sealed class ListProductsHandler(IProductRepository products)
         }
 
         var (items, totalCount) = await products.ListAsync(filter.Value, page, pageSize, cancellationToken);
-        return new PagedResponse<ProductResponse>(items.Select(ProductResponse.From).ToList(), page, pageSize, totalCount);
+        return new PagedResponse<ProductResponse>(items.Select(p => ProductResponse.From(p, photoUrls)).ToList(), page, pageSize, totalCount);
     }
 
     private static Result<ProductListFilter> BuildFilter(ListProductsQuery query)

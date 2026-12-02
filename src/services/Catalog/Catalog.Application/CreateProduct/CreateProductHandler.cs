@@ -26,7 +26,7 @@ public sealed record CreateProductCommand(
     public IReadOnlyList<ProductAttributeInput>? Attributes { get; init; }
 }
 
-public sealed class CreateProductHandler(IProductRepository products, TimeProvider clock)
+public sealed class CreateProductHandler(IProductRepository products, IPhotoUrls photoUrls, TimeProvider clock)
     : IHandler<CreateProductCommand, ProductResponse>
 {
     public async Task<Result<ProductResponse>> HandleAsync(
@@ -69,6 +69,6 @@ public sealed class CreateProductHandler(IProductRepository products, TimeProvid
         }
 
         await products.AddAsync(product, cancellationToken);
-        return ProductResponse.From(product);
+        return ProductResponse.From(product, photoUrls);
     }
 }

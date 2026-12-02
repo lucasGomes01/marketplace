@@ -39,8 +39,39 @@ export function createSeller() {
   return ok(post('/api/users/me/seller', undefined, token), 'ativar vendedor').accessToken
 }
 
+// Foto dos produtos de carga: PNG 600×600 de 1 KB (lida uma vez, no contexto de inicialização do k6).
+const PHOTO = open('./fixtures/foto.png', 'b')
+// O k6 roda na rede do Docker: o storage é `seaweedfs:8333`, mas a URL de upload é assinada para o host público
+// (`localhost:8333`, o que o navegador enxerga). O PUT vai ao endereço interno com o `Host` da assinatura.
+const STORAGE_URL = __ENV.STORAGE_URL || 'http://seaweedfs:8333'
+
+/** PUT na URL pré-assinada, pelo endereço interno do storage, mantendo o Host que entrou na assinatura (SigV4). */
+function putToStorage(uploadUrl, body, contentType) {
+  const signed = uploadUrl.match(/^https?:\/\/([^/]+)(\/.*)$/)
+  if (!signed) {
+    fail(`URL de upload inesperada: ${uploadUrl}`)
+  }
+  const [, host, pathAndQuery] = signed
+  return http.put(`${STORAGE_URL}${pathAndQuery}`, body, {
+    headers: { 'Content-Type': contentType, Host: host },
+    tags: { name: 'PUT storage' },
+  })
+}
+
+/**
+ * Produto à venda, como o Seller faz (T-032b): cria o Rascunho, envia uma Foto (pede a URL, PUT no storage,
+ * confirma) e publica. Só na preparação (setup).
+ */
 export function createProduct(sellerToken, name, stock, price = 99.9) {
-  return ok(post('/api/products', { name, price, stock }, sellerToken), `produto ${name}`)
+  const product = ok(post('/api/products', { name, price, stock }, sellerToken), `produto ${name}`)
+  const photos = `/api/products/${product.id}/photos`
+  const upload = ok(post(`${photos}/uploads`, { contentType: 'image/png', size: PHOTO.byteLength }, sellerToken), `URL da foto de ${name}`)
+  const stored = putToStorage(upload.uploadUrl, PHOTO, 'image/png')
+  if (stored.status !== 200) {
+    fail(`PUT da foto de ${name} no storage: HTTP ${stored.status} ${stored.body}`)
+  }
+  ok(post(photos, { uploadId: upload.uploadId }, sellerToken), `confirmar foto de ${name}`)
+  return ok(post(`/api/products/${product.id}/publish`, undefined, sellerToken), `publicar ${name}`)
 }
 
 /** Espera o pedido sair de Pending (ou nascer). Devolve { status, ms } ou null se estourar o prazo. */

@@ -142,6 +142,12 @@ test('fotos viram URLs relativas da pasta pública do web', () => {
   assert.deepEqual(plan.sellers[0].products[0].imageUrls, ['/demo/fotos/notebook-1.webp', '/demo/fotos/notebook-2.webp'])
 })
 
+test('o plano leva, por sku, os arquivos das Fotos que a semente envia antes de publicar', () => {
+  const plan = buildPlan(catalog({ products: [product({ sku: 'BAB-NB-001', photos: ['notebook-1.webp', 'notebook-2.webp'] })] }))
+
+  assert.deepEqual(plan.photos, { 'BAB-NB-001': ['notebook-1.webp', 'notebook-2.webp'] })
+})
+
 test('produto de uma Loja que não existe no arquivo é erro', () => {
   assert.throws(
     () => buildPlan(catalog({ products: [product({ name: 'Órfão', store: 'loja-fantasma' })] })),

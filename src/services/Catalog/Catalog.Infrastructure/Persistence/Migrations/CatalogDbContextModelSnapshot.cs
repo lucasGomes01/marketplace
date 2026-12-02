@@ -143,6 +143,11 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("Stock")
                         .HasColumnType("int");
 
@@ -188,6 +193,8 @@ namespace Catalog.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SellerId");
 
+                    b.HasIndex("Status");
+
                     b.ToTable("Products", (string)null);
                 });
 
@@ -215,6 +222,54 @@ namespace Catalog.Infrastructure.Persistence.Migrations
                     b.HasKey("OrderId");
 
                     b.ToTable("StockReservations", (string)null);
+                });
+
+            modelBuilder.Entity("Catalog.Domain.Product", b =>
+                {
+                    b.OwnsMany("Catalog.Domain.ProductPhoto", "_photos", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("CreatedAt")
+                                .HasColumnType("datetimeoffset");
+
+                            b1.Property<string>("Hash")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .IsUnicode(false)
+                                .HasColumnType("char(64)")
+                                .IsFixedLength();
+
+                            b1.Property<int>("Height")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(300)
+                                .HasColumnType("nvarchar(300)");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Width")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ProductId", "Hash")
+                                .IsUnique();
+
+                            b1.ToTable("ProductImages", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.Navigation("_photos");
                 });
 #pragma warning restore 612, 618
         }

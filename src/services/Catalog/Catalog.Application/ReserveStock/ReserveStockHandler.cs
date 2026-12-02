@@ -69,6 +69,10 @@ public sealed class ReserveStockHandler(IStockStore store, IEventPublisher event
             {
                 problems.Add((productId, "Produto indisponível (removido do catálogo)"));
             }
+            else if (product.IsDraft)
+            {
+                problems.Add((productId, "Produto indisponível (não está à venda)"));
+            }
             else if (product.Stock < quantity)
             {
                 problems.Add((productId, $"Estoque insuficiente: {product.Name} (pedido {quantity}, disponível {product.Stock})"));

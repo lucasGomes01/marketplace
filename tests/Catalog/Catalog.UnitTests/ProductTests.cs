@@ -290,4 +290,81 @@ public class ProductTests
         Assert.True(product.IsOwnedBy(SellerId));
         Assert.False(product.IsOwnedBy(Guid.CreateVersion7()));
     }
+
+    [Fact]
+    public void A_new_product_has_no_photos_and_no_cover()
+    {
+        var product = Create();
+
+        Assert.Empty(product.Photos);
+        Assert.Null(product.Cover);
+    }
+
+    [Fact]
+    public void The_first_photo_becomes_the_cover_and_the_next_ones_follow_it()
+    {
+        var product = Create();
+
+        var first = product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        var second = product.AddPhoto($"products/{product.Id}/bbb.png", "bbb", 800, 800, _clock);
+
+        Assert.Same(first, product.Cover);
+        Assert.Equal([first, second], product.Photos);
+        Assert.Equal((1600, 1200, "aaa"), (first.Width, first.Height, first.Hash));
+        Assert.Equal($"products/{product.Id}/bbb.png", second.Key);
+        Assert.Equal(Now, second.CreatedAt);
+    }
+
+    [Fact]
+    public void A_new_product_is_a_draft()
+    {
+        Assert.Equal(ProductStatus.Draft, Create().Status);
+    }
+
+    [Fact]
+    public void Publishing_a_draft_with_a_photo_puts_it_on_sale()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        _clock.Advance(TimeSpan.FromMinutes(5));
+
+        product.Publish(_clock);
+
+        Assert.Equal(ProductStatus.Published, product.Status);
+        Assert.Equal(Now.AddMinutes(5), product.UpdatedAt);
+    }
+
+    [Fact]
+    public void A_draft_without_photos_cannot_be_published()
+    {
+        var product = Create();
+
+        var error = Assert.Throws<DomainException>(() => product.Publish(_clock));
+
+        Assert.IsNotType<ProductStateException>(error);
+        Assert.Equal("images", error.Field);
+        Assert.Equal(ProductStatus.Draft, product.Status);
+    }
+
+    [Fact]
+    public void Publishing_is_one_way()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        product.Publish(_clock);
+
+        Assert.Throws<ProductStateException>(() => product.Publish(_clock));
+        Assert.Equal(ProductStatus.Published, product.Status);
+    }
+
+    [Fact]
+    public void Photos_only_change_while_the_product_is_a_draft()
+    {
+        var product = Create();
+        product.AddPhoto($"products/{product.Id}/aaa.jpg", "aaa", 1600, 1200, _clock);
+        product.Publish(_clock);
+
+        Assert.Throws<ProductStateException>(() => product.AddPhoto($"products/{product.Id}/bbb.jpg", "bbb", 800, 800, _clock));
+        Assert.Single(product.Photos);
+    }
 }

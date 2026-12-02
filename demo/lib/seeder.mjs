@@ -5,12 +5,22 @@ import { CONFIRMED, REJECTED, SHIPMENT_STATUSES } from './loader.mjs'
 /** Papel do token de quem já é vendedor. */
 const SELLER_ROLE = 'Seller'
 
+const noPhoto = (file) => {
+  throw new Error(`Sem leitor de fotos para "${file}".`)
+}
+
+/** Tipo do arquivo pela extensão (o Content-Type vai na assinatura do PUT). */
+function contentTypeOf(file) {
+  const extension = file.slice(file.lastIndexOf('.') + 1).toLowerCase()
+  return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[extension] ?? 'application/octet-stream'
+}
+
 /**
  * Aplica o plano e devolve o resumo { accounts, products, orders } com quantos foram criados e quantos já existiam
  * (e, nos pedidos, quantos do plano não deu para refazer).
- * `log` recebe uma linha de progresso por passo.
+ * `log` recebe uma linha de progresso por passo; `readPhoto(arquivo)` devolve os bytes de uma Foto do plano.
  */
-export async function applyPlan(api, plan, log = () => {}) {
+export async function applyPlan(api, plan, log = () => {}, readPhoto = noPhoto) {
   const summary = {
     accounts: { created: 0, existing: 0 },
     products: { created: 0, existing: 0 },
@@ -42,9 +52,16 @@ export async function applyPlan(api, plan, log = () => {}) {
         log(`  = ${product.name}`)
         continue
       }
-      productIds.set(product.sku, (await api.createProduct(sellerToken, product)).id)
+      // Como o Seller: cria o Rascunho, envia as Fotos pelo upload real e publica.
+      const { id } = await api.createProduct(sellerToken, product)
+      const files = plan.photos?.[product.sku] ?? []
+      for (const file of files) {
+        await api.uploadPhoto(sellerToken, id, await readPhoto(file), contentTypeOf(file), product.name)
+      }
+      await api.publishProduct(sellerToken, id, product.name)
+      productIds.set(product.sku, id)
       summary.products.created++
-      log(`  + ${product.name}`)
+      log(`  + ${product.name} (${files.length} foto${files.length === 1 ? '' : 's'})`)
     }
   }
 

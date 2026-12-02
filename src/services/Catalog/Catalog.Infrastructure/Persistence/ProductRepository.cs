@@ -12,13 +12,19 @@ internal sealed class ProductRepository(CatalogDbContext db) : IProductRepositor
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<Product?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Products.SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
     public Task<Product?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         db.Products.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
 
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> ListAsync(
         ProductListFilter filter, int page, int pageSize, CancellationToken cancellationToken)
     {
-        var query = db.Products.AsNoTracking();
+        // A vitrine e a busca só mostram o que está à venda: Rascunho nunca aparece.
+        var query = db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published);
 
         // A collation padrão do SQL Server não diferencia maiúsculas: Contains já é a busca que se espera.
         if (filter.Search is { } search)

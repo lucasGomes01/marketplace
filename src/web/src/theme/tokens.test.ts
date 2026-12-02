@@ -341,7 +341,8 @@ describe('form field', () => {
     const fields = screens.flatMap(([, source]) =>
       [...source.matchAll(/<(?:input|select|textarea)\b(?:=>|[^>])*>/g)]
         .map((m) => m[0])
-        .filter((tag) => !/type="(checkbox|radio)"/.test(tag)),
+        // O de arquivo fica escondido dentro de um rótulo com cara de botão ("Enviar foto").
+        .filter((tag) => !/type="(checkbox|radio|file)"/.test(tag)),
     )
     expect(fields.length).toBeGreaterThan(5)
     // A busca do cabeçalho é a exceção: o campo fica dentro da caixa de busca, que mostra o foco por fora.

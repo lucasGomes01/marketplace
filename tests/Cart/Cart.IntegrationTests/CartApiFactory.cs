@@ -27,10 +27,20 @@ public sealed class FakeCatalog : IProductCatalog
         return product;
     }
 
+    private readonly ConcurrentDictionary<Guid, bool> _drafts = new();
+
+    /// <summary>Rascunho no Catalog: existe, mas o Catalog responde 404 a quem não é o dono (o Cart pergunta sem token).</summary>
+    public Guid AddDraft()
+    {
+        var id = Guid.CreateVersion7();
+        _drafts[id] = true;
+        return id;
+    }
+
     public Task<CatalogProduct?> FindAsync(Guid productId, CancellationToken cancellationToken) =>
         Unavailable
             ? throw new CatalogUnavailableException(new HttpRequestException("down"))
-            : Task.FromResult(_products.GetValueOrDefault(productId));
+            : Task.FromResult(_drafts.ContainsKey(productId) ? null : _products.GetValueOrDefault(productId));
 }
 
 public sealed class CartApiFactory : WebApplicationFactory<Program>, IAsyncLifetime

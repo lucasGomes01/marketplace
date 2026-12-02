@@ -31,6 +31,9 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Condition).HasConversion<string>().HasMaxLength(20).IsRequired()
             .HasDefaultValue(ProductCondition.New);
         builder.Property(p => p.OriginalPrice).HasPrecision(18, 2);
+        // Sem HasDefaultValue: Draft é o valor padrão do enum e o EF o omitiria do INSERT. O default "Published"
+        // da coluna fica só na migração, para os produtos que já existiam.
+        builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
 
         // Listas pequenas e sempre lidas junto com o produto: JSON numa coluna, sem tabela à parte.
         builder.PrimitiveCollection(p => p.ImageUrls).IsRequired();
@@ -45,12 +48,27 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType("nvarchar(max)")
             .IsRequired();
 
+        // Fotos (ADR-009): só a chave no storage, numa tabela própria. O mesmo arquivo não entra duas vezes no produto.
+        builder.Ignore(p => p.Photos);
+        builder.Ignore(p => p.Cover);
+        builder.OwnsMany<ProductPhoto>("_photos", photo =>
+        {
+            photo.ToTable("ProductImages");
+            photo.WithOwner().HasForeignKey("ProductId");
+            photo.HasKey(p => p.Id);
+            photo.Property(p => p.Id).ValueGeneratedNever();
+            photo.Property(p => p.Key).HasMaxLength(ProductPhoto.KeyMaxLength).IsRequired();
+            photo.Property(p => p.Hash).HasMaxLength(ProductPhoto.HashLength).IsFixedLength().IsUnicode(false).IsRequired();
+            photo.HasIndex("ProductId", nameof(ProductPhoto.Hash)).IsUnique();
+        });
+
         // Concorrência otimista: duas reservas da mesma última unidade não podem ambas baixar o estoque.
         builder.Property<byte[]>("Version").IsRowVersion();
 
         builder.HasIndex(p => p.CreatedAt);
         builder.HasIndex(p => p.SellerId);
         builder.HasIndex(p => p.Category);
+        builder.HasIndex(p => p.Status);
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

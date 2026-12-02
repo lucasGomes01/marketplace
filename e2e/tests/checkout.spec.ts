@@ -1,4 +1,7 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
+
+const photoPath = fileURLToPath(new URL('../fixtures/foto-com-gps.jpg', import.meta.url))
 
 // Contas novas a cada execução: o teste roda contra um banco que pode já ter dados.
 const run = `${Date.now()}${Math.floor(Math.random() * 1000)}`
@@ -38,7 +41,11 @@ test('caminho feliz: vender, comprar, despachar e receber', async ({ page }) => 
   await page.getByLabel('Nome do produto').fill(productName)
   await page.getByLabel('Preço (R$)').fill('199,90')
   await page.getByLabel('Estoque').fill('3')
-  await page.getByRole('button', { name: 'Publicar produto' }).click()
+  await page.getByRole('button', { name: 'Continuar para as fotos' }).click()
+  // Nasce Rascunho: envia uma Foto e publica.
+  await page.getByLabel('Enviar foto').setInputFiles(photoPath)
+  await expect(page.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await page.getByRole('button', { name: 'Publicar' }).click()
   await expect(page.getByText('Produto publicado!')).toBeVisible()
   const productUrl = page.url()
   await logout(page)

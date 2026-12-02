@@ -18,6 +18,11 @@ internal sealed class InMemoryProductRepository : IProductRepository
     public Task<Product?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Products.SingleOrDefault(p => p.Id == id));
 
+    public Task<Product?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
+        FindByIdAsync(id, cancellationToken);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
     public Task<(IReadOnlyList<Product> Items, int TotalCount)> ListAsync(
         ProductListFilter filter, int page, int pageSize, CancellationToken cancellationToken)
     {
@@ -30,7 +35,8 @@ internal sealed class InMemoryProductRepository : IProductRepository
             && (filter.Condition is null || p.Condition == filter.Condition)
             && (filter.MinPrice is null || p.Price.Amount >= filter.MinPrice)
             && (filter.MaxPrice is null || p.Price.Amount <= filter.MaxPrice)
-            && (!filter.FreeShippingOnly || p.FreeShipping)).ToList();
+            && (!filter.FreeShippingOnly || p.FreeShipping)
+            && p.Status == ProductStatus.Published).ToList();
 
         var ordered = filter.Sort switch
         {

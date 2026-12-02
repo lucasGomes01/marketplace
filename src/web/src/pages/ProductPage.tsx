@@ -6,7 +6,7 @@ import { discountPercent, productsApi, stockLabel, type Product } from '../api/p
 import { categoryLabel, conditionLabel } from '../catalog/categories'
 import { AddToCartButton } from '../components/AddToCartButton'
 import { ProductCard } from '../components/ProductCard'
-import { ProductImage } from '../components/ProductImage'
+import { ProductGallery } from '../components/ProductGallery'
 import { Price } from '../components/Price'
 
 type Load = { status: 'loading' } | { status: 'not-found' } | { status: 'error' } | { status: 'ready'; product: Product }
@@ -80,7 +80,7 @@ export function ProductPage() {
       ) : null}
 
       <article className="product-detail">
-        <Gallery key={product.id} product={product} />
+        <ProductGallery key={product.id} product={product} />
 
         <div className="product-detail__info">
           <div className="product-detail__tags">
@@ -166,34 +166,6 @@ export function ProductPage() {
 
       <RelatedProducts product={product} />
     </>
-  )
-}
-
-function Gallery({ product }: { product: Product }) {
-  const images = product.imageUrls ?? []
-  const [selected, setSelected] = useState(0)
-
-  return (
-    <div className="gallery">
-      <ProductImage src={images[selected]} alt={product.name} className="gallery__main" />
-      {images.length > 1 ? (
-        <ul className="gallery__thumbs" aria-label="Fotos do produto">
-          {images.map((url, index) => (
-            <li key={url}>
-              <button
-                type="button"
-                className={`gallery__thumb${index === selected ? ' gallery__thumb--active' : ''}`}
-                aria-label={`Ver foto ${index + 1} de ${images.length}`}
-                aria-pressed={index === selected}
-                onClick={() => setSelected(index)}
-              >
-                <ProductImage src={url} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
   )
 }
 

@@ -13,7 +13,7 @@ public class QueryProductsHandlerTests
 
     private Product AddProduct(string name, decimal price = 10m, ProductDetails? details = null)
     {
-        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(price), 1, _clock, details);
+        var product = Product.Create(Guid.CreateVersion7(), name, null, Money.Create(price), 1, _clock, details).Published(_clock);
         _repository.Products.Add(product);
         _clock.Advance(TimeSpan.FromMinutes(1));
         return product;
@@ -24,7 +24,7 @@ public class QueryProductsHandlerTests
     {
         var product = AddProduct("Furadeira");
 
-        var result = await new GetProductByIdHandler(_repository).HandleAsync(new GetProductByIdQuery(product.Id));
+        var result = await new GetProductByIdHandler(_repository, new FakePhotoUrls()).HandleAsync(new GetProductByIdQuery(product.Id));
 
         Assert.Equal("Furadeira", result.Value.Name);
     }
@@ -32,7 +32,7 @@ public class QueryProductsHandlerTests
     [Fact]
     public async Task Get_unknown_product_is_not_found()
     {
-        var result = await new GetProductByIdHandler(_repository).HandleAsync(new GetProductByIdQuery(Guid.CreateVersion7()));
+        var result = await new GetProductByIdHandler(_repository, new FakePhotoUrls()).HandleAsync(new GetProductByIdQuery(Guid.CreateVersion7()));
 
         Assert.Equal("product.not_found", Assert.Single(result.Errors).Code);
     }
@@ -44,7 +44,7 @@ public class QueryProductsHandlerTests
         AddProduct("B");
         AddProduct("C");
 
-        var result = await new ListProductsHandler(_repository).HandleAsync(new ListProductsQuery(Page: 1, PageSize: 2));
+        var result = await new ListProductsHandler(_repository, new FakePhotoUrls()).HandleAsync(new ListProductsQuery(Page: 1, PageSize: 2));
 
         Assert.Equal(["C", "B"], result.Value.Items.Select(p => p.Name));
         Assert.Equal((1, 2, 3), (result.Value.Page, result.Value.PageSize, result.Value.TotalCount));
@@ -53,13 +53,13 @@ public class QueryProductsHandlerTests
     [Fact]
     public async Task List_defaults_to_first_page_of_20()
     {
-        var result = await new ListProductsHandler(_repository).HandleAsync(new ListProductsQuery(null, null));
+        var result = await new ListProductsHandler(_repository, new FakePhotoUrls()).HandleAsync(new ListProductsQuery(null, null));
 
         Assert.Equal((1, 20), (result.Value.Page, result.Value.PageSize));
     }
 
     private Task<Result<Catalog.Application.PagedResponse<Catalog.Application.ProductResponse>>> List(ListProductsQuery query) =>
-        new ListProductsHandler(_repository).HandleAsync(query);
+        new ListProductsHandler(_repository, new FakePhotoUrls()).HandleAsync(query);
 
     [Fact]
     public async Task List_searches_name_and_brand_ignoring_case()
@@ -139,7 +139,7 @@ public class QueryProductsHandlerTests
             Attributes = [new ProductAttribute("Conexão", "Bluetooth 5.3")],
         });
 
-        var result = await new GetProductByIdHandler(_repository).HandleAsync(new GetProductByIdQuery(product.Id));
+        var result = await new GetProductByIdHandler(_repository, new FakePhotoUrls()).HandleAsync(new GetProductByIdQuery(product.Id));
 
         Assert.Equal(("eletronicos", "Sony", "Refurbished", 199.90m),
             (result.Value.Category, result.Value.Brand, result.Value.Condition, result.Value.OriginalPrice));
@@ -153,7 +153,7 @@ public class QueryProductsHandlerTests
     [InlineData(1, 51, "pageSize")]
     public async Task List_rejects_invalid_paging(int page, int pageSize, string field)
     {
-        var result = await new ListProductsHandler(_repository).HandleAsync(new ListProductsQuery(page, pageSize));
+        var result = await new ListProductsHandler(_repository, new FakePhotoUrls()).HandleAsync(new ListProductsQuery(page, pageSize));
 
         var error = Assert.Single(result.Errors);
         Assert.Equal((ErrorType.Validation, field), (error.Type, error.Field));

@@ -9,6 +9,9 @@ public enum ErrorType
 
     /// <summary>Uma dependência (outro serviço) está fora do ar; tentar de novo pode funcionar.</summary>
     Unavailable,
+
+    /// <summary>O pedido é válido, mas a regra de negócio não deixa fazê-lo agora (ex.: arquivo enviado que não é imagem).</summary>
+    Unprocessable,
 }
 
 /// <summary>
@@ -27,4 +30,6 @@ public sealed record Error(string Code, string Message, ErrorType Type, string? 
     public static Error Conflict(string code, string message) => new(code, message, ErrorType.Conflict);
 
     public static Error Unavailable(string code, string message) => new(code, message, ErrorType.Unavailable);
+
+    public static Error Unprocessable(string code, string message) => new(code, message, ErrorType.Unprocessable);
 }

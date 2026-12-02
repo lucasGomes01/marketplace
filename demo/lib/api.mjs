@@ -54,8 +54,28 @@ export function createApi(gateway) {
     becomeSeller: async (token) =>
       (await call('ativar vendedor', '/api/users/me/seller', { method: 'POST', token })).accessToken,
 
+    /** Cria o produto como Rascunho (só o dono vê até publicar). */
     createProduct: (token, product) =>
       call(`produto ${product.name}`, '/api/products', { method: 'POST', body: product, token }),
+
+    /**
+     * Envia uma Foto pelo mesmo fluxo do navegador (ADR-009): pede a URL assinada, faz o PUT direto no storage (não
+     * passa pelo gateway; o Content-Type fica preso na assinatura) e confirma.
+     */
+    async uploadPhoto(token, productId, bytes, contentType, what = productId) {
+      const path = `/api/products/${encodeURIComponent(productId)}/photos`
+      const upload = await call(`foto de ${what}`, `${path}/uploads`,
+        { method: 'POST', body: { contentType, size: bytes.length }, token })
+      const stored = await fetch(upload.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: bytes })
+      if (!stored.ok) {
+        throw new ApiError(`PUT da foto de ${what} no storage`, stored.status, await stored.text())
+      }
+      return call(`confirmar foto de ${what}`, path, { method: 'POST', body: { uploadId: upload.uploadId }, token })
+    },
+
+    /** Põe o Rascunho à venda (precisa de ao menos uma Foto). */
+    publishProduct: (token, productId, what = productId) =>
+      call(`publicar ${what}`, `/api/products/${encodeURIComponent(productId)}/publish`, { method: 'POST', token }),
 
     getCart: (token) => call('carrinho', '/api/cart', { token }),
 

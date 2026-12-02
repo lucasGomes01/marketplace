@@ -1,4 +1,4 @@
-# Infra sobe por padrão:        docker compose up -d   (SQL Server, Kafka, tópicos, Kafka UI em :8080)
+# Infra sobe por padrão:        docker compose up -d   (SQL Server, Kafka, tópicos, Kafka UI em :8080, SeaweedFS, imgproxy)
 # Infra + todos os serviços:    docker compose --profile apps up -d --build
 name: marketplace
 
@@ -74,6 +74,63 @@ services:
         done
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list
 
+  # Fotos dos produtos (ADR-009): object storage S3 (SeaweedFS), bucket privado "media". O navegador faz o PUT
+  # direto aqui (localhost:8333) numa URL assinada pelo Catalog; dentro do compose: seaweedfs:8333.
+  # As credenciais do .env viram o s3.json (identidade única com acesso total ao S3).
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55
+    environment:
+      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?defina no .env (ver .env.example)}
+      S3_SECRET_KEY: ${STORAGE_SECRET_KEY:?defina no .env (ver .env.example)}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}'
+        "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" > /tmp/s3.json
+        && exec /entrypoint.sh server -s3 -s3.config=/tmp/s3.json -ip.bind=0.0.0.0
+    ports: ["8333:8333"]
+    volumes: [seaweedfs-data:/data]
+    healthcheck:
+      # Bucket privado: o S3 respondendo 403 ao GET anônimo é sinal de que subiu.
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8333/ | grep -q 403"]
+      interval: 5s
+      retries: 24
+
+  # Cria o bucket, o CORS (web em dev :5173 e no preview do E2E :4173) e a regra que apaga o tmp/ em 1 dia; depois sai.
+  media-init:
+    image: chrislusf/seaweedfs:4.55
+    depends_on:
+      seaweedfs: { condition: service_healthy }
+    environment:
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: media
+      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      S3_CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+    volumes: ["./storage/media-init.sh:/media-init.sh:ro"]
+    entrypoint: ["sh", "/media-init.sh"]
+
+  # Variações de foto sob demanda, lidas do bucket e servidas pelo gateway em /img/** (sem porta exposta).
+  # Só URLs assinadas pelo Catalog (/insecure dá 403); metadados (GPS, câmera) removidos.
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:v4.0.25
+    environment:
+      IMGPROXY_KEY: ${IMGPROXY_KEY:?defina no .env (ver .env.example)}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:?defina no .env (ver .env.example)}
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: http://seaweedfs:8333
+      IMGPROXY_S3_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+      IMGPROXY_STRIP_METADATA: "true"
+      # Formato automático pelo Accept do navegador.
+      IMGPROXY_AUTO_WEBP: "true"
+      IMGPROXY_AUTO_AVIF: "true"
+      # Origem de até 40 megapixels.
+      IMGPROXY_MAX_SRC_RESOLUTION: "40"
+    depends_on:
+      media-init: { condition: service_completed_successfully }
+
   # Observabilidade: Grafana + Prometheus (métricas) + Tempo (traces) + Loki (logs) + coletor OpenTelemetry.
   # Grafana em http://localhost:3000 (sem login). Histórico no volume, 30 dias de métricas.
   observability:
@@ -108,6 +165,18 @@ services:
     environment:
       <<: *dotnet-env
       ConnectionStrings__Default: Server=sqlserver;Database=CatalogDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True
+      # Fotos: conversa com o storage pela rede interna e assina as URLs de upload para o host que o navegador vê.
+      Storage__ServiceUrl: http://seaweedfs:8333
+      Storage__PublicUrl: http://localhost:8333
+      Storage__Bucket: media
+      Storage__AccessKey: ${STORAGE_ACCESS_KEY}
+      Storage__SecretKey: ${STORAGE_SECRET_KEY}
+      Imgproxy__Key: ${IMGPROXY_KEY}
+      Imgproxy__Salt: ${IMGPROXY_SALT}
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+      media-init: { condition: service_completed_successfully }
 
   cart:
     <<: *dotnet-service
@@ -140,10 +209,12 @@ services:
       ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog:8080/
       ReverseProxy__Clusters__cart__Destinations__d1__Address: http://cart:8080/
       ReverseProxy__Clusters__orders__Destinations__d1__Address: http://orders:8080/
+      ReverseProxy__Clusters__imgproxy__Destinations__d1__Address: http://imgproxy:8080/
     ports: ["5000:8080"]
-    depends_on: [users, catalog, cart, orders]
+    depends_on: [users, catalog, cart, orders, imgproxy]
 
 volumes:
   sqlserver-data:
   kafka-data:
   observability-data:
+  seaweedfs-data:
