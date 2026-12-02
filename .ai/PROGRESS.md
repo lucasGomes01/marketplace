@@ -13,6 +13,11 @@
   E2E 4/4, k6 `compra`, `seed-demo --reset`.
 - ⚠️ O Docker Desktop caiu no meio (engine 500); foi reiniciado com `docker desktop restart`.
 
+## 2026-12-02 — T-032e Galeria na página do produto — done
+- Web: `components/ProductGallery.tsx` na página do produto: Capa em `large` (com `width`/`height` de `images`),
+  miniaturas `thumb` ("Foto N de M", `aria-current`) com 2+ Fotos, setas esquerda/direita. Sem Foto, `imageUrls` ou "Sem foto".
+- Sem mudança na API. Testes em `pages/ProductGallery.test.tsx`; `npm test`, lint e build verdes.
+
 ## 2026-12-02 — T-032a Uma Foto de ponta a ponta (expand) — done
 - Licença resolvida pelo dono: o ImageSharp saiu (3.2+/4.x exigem chave em Release) e as dimensões vêm do
   `ImageHeaderInspector` próprio (JPEG/PNG/WebP só pelo cabeçalho). ADR-009 revista. Build Release limpo.
