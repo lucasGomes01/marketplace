@@ -101,7 +101,7 @@ As fases do mapa viram tarefas conforme as decisões fecham. A fase A (dados de 
 | T-032b | ↳ Rascunho e Publicar (≥ 1 Foto, só de ida): Rascunho invisível, recusado no Cart e na reserva; formulário → Fotos → Publicar; seed, k6 (`Host` forçado) e E2E criam → Foto → publicam | Catalog + Web + Infra | T-032a | todo |
 | T-032c | ↳ Regras das Fotos: limites (tipo, 10 MB, 600×600, 8) apagando o `tmp`, Foto repetida, remover, tornar Capa; tela com várias de uma vez e erro por arquivo | Catalog + Web | T-032b | todo |
 | T-032d | ↳ Descartar Rascunho (apaga as Fotos) e "Seus rascunhos" (`GET /products/mine?status=draft`) | Catalog + Web | T-032b | todo |
-| T-032e | ↳ Galeria na página do produto (`large` + miniaturas `thumb`, teclado) | Web | T-032a | todo |
+| T-032e | ↳ Galeria na página do produto (`large` + miniaturas `thumb`, teclado) | Web | T-032a | done |
 | T-032f | ↳ Contract: sai `imageUrls` (coluna, contrato, campo do formulário) e a pasta pública de fotos de demo; teste do seed pelo `/img/**` | Catalog + Web + Infra | T-032b, T-032e | todo |
 | T-029 | Categorias em árvore (Departamento › Categoria) + atributos tipados validando o anúncio + facetas com contagem + busca sem acento — ADR-006 | Catalog + Gateway | T-028, T-032b | todo |
 | T-029b | **Telas:** menu de categorias da API, filtros com contagem na URL, ficha agrupada, campos do anúncio pelo esquema da Categoria | Web | T-029 | todo |
